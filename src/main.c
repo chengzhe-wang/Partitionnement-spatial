@@ -1,4 +1,5 @@
 #include "naif.h"
+#include "grille.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -21,8 +22,10 @@ static void afficher_utilisation(const char *programme)
 {
     fprintf(stderr,
             "Utilisation : %s [nombre] [graine] [uniforme|amas] "
-            "[homogene|variable] [requete]\n"
-            "Requêtes facultatives, après les quatre paramètres de scène :\n"
+            "[homogene|variable] [naif|grille] [requete]\n"
+            "Méthode facultative après les quatre paramètres de scène :\n"
+            "  naif (par défaut) ou grille (cellules de 50 unités)\n"
+            "Requêtes facultatives :\n"
             "  rectangle x_min y_min x_max y_max\n"
             "  proches x y k\n"
             "  collisions\n"
@@ -75,6 +78,10 @@ int main(int argc, char *argv[])
     double point_y = 0.0;
     unsigned long k = 0;
     Objet *objets;
+    Grille grille = {0};
+    int utiliser_grille = 0;
+    int debut_requete = 5;
+    const char *methode;
 
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         afficher_utilisation(argv[0]);
@@ -102,20 +109,26 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (argc > 5) {
-        if (strcmp(argv[5], "rectangle") == 0 && argc == 10 &&
-            lire_coordonnee(argv[6], &zone.x_min) &&
-            lire_coordonnee(argv[7], &zone.y_min) &&
-            lire_coordonnee(argv[8], &zone.x_max) &&
-            lire_coordonnee(argv[9], &zone.y_max) &&
+    if (argc > 5 && (strcmp(argv[5], "grille") == 0 || strcmp(argv[5], "naif") == 0)) {
+        utiliser_grille = strcmp(argv[5], "grille") == 0;
+        debut_requete = 6;
+    }
+    methode = utiliser_grille ? "par grille" : "naïve";
+
+    if (argc > debut_requete) {
+        if (strcmp(argv[debut_requete], "rectangle") == 0 && argc == debut_requete + 5 &&
+            lire_coordonnee(argv[debut_requete + 1], &zone.x_min) &&
+            lire_coordonnee(argv[debut_requete + 2], &zone.y_min) &&
+            lire_coordonnee(argv[debut_requete + 3], &zone.x_max) &&
+            lire_coordonnee(argv[debut_requete + 4], &zone.y_max) &&
             zone.x_min <= zone.x_max && zone.y_min <= zone.y_max) {
             operation = RECTANGLE;
-        } else if (strcmp(argv[5], "proches") == 0 && argc == 9 &&
-                   lire_coordonnee(argv[6], &point_x) &&
-                   lire_coordonnee(argv[7], &point_y) &&
-                   lire_entier(argv[8], NOMBRE_MAX, &k)) {
+        } else if (strcmp(argv[debut_requete], "proches") == 0 && argc == debut_requete + 4 &&
+                   lire_coordonnee(argv[debut_requete + 1], &point_x) &&
+                   lire_coordonnee(argv[debut_requete + 2], &point_y) &&
+                   lire_entier(argv[debut_requete + 3], NOMBRE_MAX, &k)) {
             operation = PROCHES;
-        } else if (strcmp(argv[5], "collisions") == 0 && argc == 6) {
+        } else if (strcmp(argv[debut_requete], "collisions") == 0 && argc == debut_requete + 1) {
             operation = COLLISIONS;
         } else {
             afficher_utilisation(argv[0]);
@@ -129,6 +142,12 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
     generer_scene(objets, (size_t)nombre, (uint32_t)graine, repartition, tailles);
+    if (utiliser_grille &&
+        !construire_grille(&grille, objets, (size_t)nombre, TAILLE_CELLULE_DEFAUT)) {
+        fprintf(stderr, "Impossible de construire la grille.\n");
+        free(objets);
+        return EXIT_FAILURE;
+    }
 
     printf("Monde : %.0f x %.0f\n", TAILLE_MONDE, TAILLE_MONDE);
     printf("Objets : %lu | Graine : %" PRIu32 " | Répartition : %s | Tailles : %s\n",
@@ -142,18 +161,25 @@ int main(int argc, char *argv[])
                objets[i].vitesse_x, objets[i].vitesse_y);
     }
 
+    if (utiliser_grille) {
+        printf("Grille : %zu x %zu cellules de %.0f unités\n",
+               grille.cote, grille.cote, grille.taille_cellule);
+    }
+
     if (operation == RECTANGLE) {
         size_t *ids = malloc((size_t)nombre * sizeof(*ids));
         size_t total;
 
         if (ids == NULL) {
             fprintf(stderr, "Impossible d'allouer les résultats.\n");
+            liberer_grille(&grille);
             free(objets);
             return EXIT_FAILURE;
         }
-        total = rechercher_rectangle_naif(objets, (size_t)nombre, zone, ids);
-        printf("\nRecherche naïve : rectangle (%.2f, %.2f) à (%.2f, %.2f)\n",
-               zone.x_min, zone.y_min, zone.x_max, zone.y_max);
+        total = utiliser_grille ? rechercher_rectangle_grille(&grille, zone, ids)
+                                : rechercher_rectangle_naif(objets, (size_t)nombre, zone, ids);
+        printf("\nRecherche %s : rectangle (%.2f, %.2f) à (%.2f, %.2f)\n",
+               methode, zone.x_min, zone.y_min, zone.x_max, zone.y_max);
         printf("Objets intersectant le rectangle : %zu\n", total);
         printf("Identifiants (au maximum %d) :", APERCU_RESULTATS);
         for (size_t i = 0; i < total && i < APERCU_RESULTATS; i++) {
@@ -170,13 +196,16 @@ int main(int argc, char *argv[])
             voisins = malloc(capacite * sizeof(*voisins));
             if (voisins == NULL) {
                 fprintf(stderr, "Impossible d'allouer les résultats.\n");
+                liberer_grille(&grille);
                 free(objets);
                 return EXIT_FAILURE;
             }
         }
-        total = rechercher_voisins_naif(objets, (size_t)nombre, point_x, point_y,
-                                        capacite, voisins);
-        printf("\nRecherche naïve : %lu voisins de (%.2f, %.2f)\n", k, point_x, point_y);
+        total = utiliser_grille
+                    ? rechercher_voisins_grille(&grille, point_x, point_y, capacite, voisins)
+                    : rechercher_voisins_naif(objets, (size_t)nombre, point_x, point_y,
+                                              capacite, voisins);
+        printf("\nRecherche %s : %lu voisins de (%.2f, %.2f)\n", methode, k, point_x, point_y);
         printf("Voisins trouvés : %zu (aperçu au maximum %d)\n", total, APERCU_RESULTATS);
         for (size_t i = 0; i < total && i < APERCU_RESULTATS; i++) {
             printf("  Objet %zu : distance %.2f\n", voisins[i].id,
@@ -187,10 +216,16 @@ int main(int argc, char *argv[])
         PaireCollision paires[APERCU_RESULTATS];
         uint64_t total;
 
-        printf("\nDétection naïve des collisions (%" PRIu64 " paires à tester)...\n",
-               (uint64_t)nombre * (nombre - 1) / 2);
+        if (utiliser_grille) {
+            printf("\nDétection des collisions par grille uniforme...\n");
+        } else {
+            printf("\nDétection naïve des collisions (%" PRIu64 " paires à tester)...\n",
+                   (uint64_t)nombre * (nombre - 1) / 2);
+        }
         fflush(stdout);
-        total = detecter_collisions_naif(objets, (size_t)nombre, paires, APERCU_RESULTATS);
+        total = utiliser_grille
+                    ? detecter_collisions_grille(&grille, paires, APERCU_RESULTATS)
+                    : detecter_collisions_naif(objets, (size_t)nombre, paires, APERCU_RESULTATS);
         printf("Paires en collision : %" PRIu64 " (aperçu au maximum %d)\n",
                total, APERCU_RESULTATS);
         for (size_t i = 0; i < total && i < APERCU_RESULTATS; i++) {
@@ -200,6 +235,7 @@ int main(int argc, char *argv[])
         printf("\nPour lancer une recherche, voir : %s --help\n", argv[0]);
     }
 
+    liberer_grille(&grille);
     free(objets);
     return EXIT_SUCCESS;
 }

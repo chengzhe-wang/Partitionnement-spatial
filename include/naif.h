@@ -1,24 +1,7 @@
 #ifndef NAIF_H
 #define NAIF_H
 
-#include "scene.h"
-
-typedef struct {
-    double x_min;
-    double y_min;
-    double x_max;
-    double y_max;
-} Rectangle;
-
-typedef struct {
-    size_t id;
-    double distance_carree;
-} Voisin;
-
-typedef struct {
-    size_t id_a;
-    size_t id_b;
-} PaireCollision;
+#include "recherche.h"
 
 /* Les objets ont des identifiants uniques et des rayons positifs ou nuls.
  * Le rectangle est valide (min <= max). Un simple contact compte aussi.

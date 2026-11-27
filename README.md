@@ -1,6 +1,6 @@
 # Partitionnement spatial en C
 
-Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les étapes 1 et 2 sont implémentées : génération de scènes reproductibles et méthode naïve (force brute).
+Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les étapes 1 à 3 sont implémentées : génération de scènes reproductibles, méthode naïve (force brute) et grille uniforme.
 
 ## Compilation
 
@@ -18,17 +18,17 @@ Pour supprimer le programme compilé : `make clean`.
 Sur Windows, dans un terminal où GCC est installé et accessible, par exemple avec MinGW-w64 :
 
 ```sh
-gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude src/main.c src/scene.c src/naif.c -o scene.exe -lm
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude src/main.c src/scene.c src/recherche.c src/naif.c src/grille.c -o scene.exe -lm
 ./scene.exe
 ```
 
 ## Utilisation
 
 ```text
-scene [nombre] [graine] [uniforme|amas] [homogene|variable] [requete]
+scene [nombre] [graine] [uniforme|amas] [homogene|variable] [naif|grille] [requete]
 ```
 
-Les paramètres sont facultatifs et se renseignent dans l'ordre. Par défaut, le programme génère 100 objets, avec la graine 42, une répartition uniforme et des rayons homogènes.
+Les paramètres sont facultatifs et se renseignent dans l'ordre. Par défaut, le programme génère 100 objets, avec la graine 42, une répartition uniforme et des rayons homogènes. La méthode de recherche par défaut reste `naif`, les commandes des étapes précédentes fonctionnent toujours.
 
 ```sh
 ./build/scene 5
@@ -90,6 +90,47 @@ Cette recherche peut devenir longue pour les grandes scènes : 20 000 objets né
 
 La méthode naïve ne construit aucun index spatial. Elle parcourt directement le tableau des objets et servira de référence pour vérifier les réponses de la grille et du quadtree.
 
+## Grille uniforme (étape 3)
+
+Ajouter `grille` juste avant la requête pour utiliser cette méthode :
+
+```sh
+./build/scene 5 42 uniforme homogene grille rectangle 0 0 1000 1000
+./build/scene 1000 42 amas variable grille proches 250 250 3
+./build/scene 1000 42 amas variable grille collisions
+```
+
+Pour comparer les méthodes sur exactement la même scène :
+
+```sh
+./build/scene 1000 42 amas variable naif collisions
+./build/scene 1000 42 amas variable grille collisions
+```
+
+Le total doit être identique. L'ordre des objets d'un rectangle et celui des paires peuvent différer, car la grille parcourt les objets par cellule. Les aperçus de dix résultats peuvent donc aussi différer. Les voisins sont toujours triés par distance puis par identifiant.
+
+### Principe
+
+Le monde est découpé en 20 × 20 cellules de 50 unités de côté. Un objet est rangé une seule fois, dans la cellule contenant son centre. Deux tableaux permettent de retrouver le premier objet d'une cellule, puis les suivants. Ils contiennent des indices dans le tableau d'objets, pas les identifiants des objets.
+
+- **Rectangle** : visiter les cellules couvertes par le rectangle agrandi du rayon maximal, puis vérifier précisément chaque cercle candidat. L'agrandissement évite de manquer un cercle dont le centre est à l'extérieur de la zone.
+- **Voisins** : examiner d'abord la cellule du point demandé, puis parcourir les autres cellules. Quand k voisins sont connus, ignorer les objets des cellules dont la distance minimale au point dépasse celle du dernier voisin retenu. Une égalité reste examinée pour départager les identifiants. Cette version simple parcourt encore les cellules, mais peut éviter de nombreux calculs de distance aux objets.
+- **Collisions** : pour chaque objet, visiter les cellules à portée de son rayon plus le rayon maximal. Tester précisément les candidats en conservant uniquement les paires d'indices `j > i`, ce qui évite les doublons. Les grands cercles peuvent nécessiter une recherche au-delà des cellules immédiatement voisines.
+
+La taille des cellules est fixée par `TAILLE_CELLULE_DEFAUT` dans `include/grille.h`. L'interface C permet aussi de fournir une autre taille entre 1 et 1000. Les tests couvrent plusieurs tailles, dont une qui ne divise pas exactement la largeur du monde. Il n'y a pas de paramètre supplémentaire à saisir dans le terminal pour l'instant.
+
+### Coûts et limites
+
+Avec n objets et C cellules, construire la grille coûte O(n + C) en temps et en mémoire supplémentaire. La grille conserve une référence au tableau des objets, sans le recopier. Si les positions ou les rayons changent, il faut la reconstruire avant de faire des recherches.
+
+| Opération | Coût de cette implémentation |
+| --- | --- |
+| Rectangle | O(v + m), où v est le nombre de cellules visitées et m le nombre d'objets candidats |
+| k voisins, avec k ramené à min(k, n) et k > 0 | O(C + m × k), avec m objets réellement examinés |
+| Collisions | Somme des cellules et candidats parcourus pour chaque objet, jusqu'à O(n × C + n²) dans le pire cas |
+
+Les résultats utilisent les mêmes capacités de stockage que la méthode naïve. La grille est intéressante lorsque les objets sont répartis dans plusieurs cellules et que les recherches restent locales. Beaucoup d'objets dans une même cellule, ou un très grand rayon maximal, peuvent réduire son intérêt. Avec des cellules très petites, le coût de parcours des cellules augmente également. Les mesures de performance arriveront à l'étape 5.
+
 ## Tester le programme
 
 Sur macOS et Linux :
@@ -100,11 +141,15 @@ make test
 
 Les tests utilisent de petites scènes dont les réponses sont connues à l'avance. Ils vérifient les contacts avec les côtés et les coins, les rayons variables, les distances égales, les scènes vides, un seul objet, k nul ou supérieur au nombre d'objets, ainsi que l'absence de paires en double et le comptage au-delà de la capacité de l'aperçu.
 
+Les tests de la grille comparent les listes complètes avec la méthode naïve, et pas seulement leurs totaux. Ils couvrent les frontières des cellules et du monde, les objets superposés, les grands rayons, la reconstruction de l'index et 64 configurations générées combinant graines, répartitions, rayons et tailles de cellule.
+
 Sous Windows avec GCC :
 
 ```sh
-gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_naif.c src/naif.c -o test_naif.exe -lm
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_naif.c src/naif.c src/recherche.c -o test_naif.exe -lm
 ./test_naif.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_grille.c src/scene.c src/recherche.c src/naif.c src/grille.c -o test_grille.exe -lm
+./test_grille.exe
 ```
 
 Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et doit trouver les cinq objets :
@@ -117,8 +162,11 @@ Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et 
 
 - `include/scene.h` : types et déclaration de la génération de scène
 - `src/scene.c` : génération des objets
+- `include/recherche.h` et `src/recherche.c` : types de résultats, calculs géométriques et insertion des voisins, communs aux méthodes
 - `include/naif.h` et `src/naif.c` : recherches et collisions par force brute
+- `include/grille.h` et `src/grille.c` : construction, recherches et libération de la grille
 - `src/main.c` : lecture des paramètres, lancement des requêtes et affichage
 - `tests/test_naif.c` : tests sur des scènes connues
+- `tests/test_grille.c` : tests de la grille et comparaison avec le naïf
 
-Les prochaines étapes ajouteront la grille uniforme, le quadtree, les mouvements, les mesures et une visualisation SVG. Pour le moment, le rendu reste uniquement textuel.
+Les prochaines étapes ajouteront le quadtree, les mouvements, les mesures et une visualisation SVG. Pour le moment, le rendu reste uniquement textuel.

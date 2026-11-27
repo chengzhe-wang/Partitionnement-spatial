@@ -4,9 +4,11 @@ CPPFLAGS = -Iinclude
 LDLIBS = -lm
 
 PROGRAMME = build/scene
-SOURCES = src/main.c src/scene.c src/naif.c
-ENTETES = include/scene.h include/naif.h
+COMMUNS = src/scene.c src/recherche.c src/naif.c src/grille.c
+SOURCES = src/main.c $(COMMUNS)
+ENTETES = include/scene.h include/recherche.h include/naif.h include/grille.h
 TEST = build/test_naif
+TEST_GRILLE = build/test_grille
 
 .PHONY: all test clean
 
@@ -16,12 +18,17 @@ $(PROGRAMME): $(SOURCES) $(ENTETES)
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SOURCES) -o $(PROGRAMME) $(LDLIBS)
 
-$(TEST): tests/test_naif.c src/naif.c $(ENTETES)
+$(TEST): tests/test_naif.c src/naif.c src/recherche.c $(ENTETES)
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_naif.c src/naif.c -o $(TEST) $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_naif.c src/naif.c src/recherche.c -o $(TEST) $(LDLIBS)
 
-test: $(TEST)
+$(TEST_GRILLE): tests/test_grille.c $(COMMUNS) $(ENTETES)
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_grille.c $(COMMUNS) -o $(TEST_GRILLE) $(LDLIBS)
+
+test: $(TEST) $(TEST_GRILLE)
 	./$(TEST)
+	./$(TEST_GRILLE)
 
 clean:
 	rm -rf build
