@@ -29,4 +29,10 @@ typedef enum {
 void generer_scene(Objet objets[], size_t nombre, uint32_t graine,
                    Repartition repartition, Tailles tailles);
 
+/* Déplace les centres et fait rebondir les cercles sur les bords du monde.
+ * Les vitesses sont en unités par pas de temps. duree doit être finie et >= 0.
+ * Les cercles doivent initialement tenir dans le monde (rayon <= 500).
+ * Reconstruire les index spatiaux après cet appel. */
+void deplacer_scene(Objet objets[], size_t nombre, double duree);
+
 #endif

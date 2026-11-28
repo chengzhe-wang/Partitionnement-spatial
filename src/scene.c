@@ -1,10 +1,52 @@
 #include "scene.h"
 
+#include <math.h>
+
 /* Générateur simple et identique sur les plateformes disposant de uint32_t. */
 static double aleatoire(uint32_t *etat)
 {
     *etat = *etat * UINT32_C(1664525) + UINT32_C(1013904223);
     return (double)*etat / 4294967296.0;
+}
+
+static void deplacer_axe(double *position, double *vitesse, double rayon, double duree)
+{
+    double minimum = rayon;
+    double maximum = TAILLE_MONDE - rayon;
+    if (minimum == maximum) {
+        *position = minimum;
+        *vitesse = 0.0;
+        return;
+    }
+    *position += *vitesse * duree;
+    /* Conserver la distance parcourue après un rebond, même si plusieurs
+     * traversées du monde ont lieu pendant le même pas de temps. */
+    while (*position < minimum || *position > maximum) {
+        if (*position < minimum) {
+            *position = 2.0 * minimum - *position;
+            *vitesse = -*vitesse;
+        }
+        if (*position > maximum) {
+            *position = 2.0 * maximum - *position;
+            *vitesse = -*vitesse;
+        }
+    }
+    if (*position == minimum) {
+        *vitesse = fabs(*vitesse);
+    } else if (*position == maximum) {
+        *vitesse = -fabs(*vitesse);
+    }
+}
+
+void deplacer_scene(Objet objets[], size_t nombre, double duree)
+{
+    if (duree == 0.0) {
+        return;
+    }
+    for (size_t i = 0; i < nombre; i++) {
+        deplacer_axe(&objets[i].x, &objets[i].vitesse_x, objets[i].rayon, duree);
+        deplacer_axe(&objets[i].y, &objets[i].vitesse_y, objets[i].rayon, duree);
+    }
 }
 
 void generer_scene(Objet objets[], size_t nombre, uint32_t graine,

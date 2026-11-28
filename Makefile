@@ -4,12 +4,13 @@ CPPFLAGS = -Iinclude
 LDLIBS = -lm
 
 PROGRAMME = build/scene
-COMMUNS = src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c
-SOURCES = src/main.c $(COMMUNS)
-ENTETES = include/scene.h include/recherche.h include/naif.h include/grille.h include/quadtree.h
+COMMUNS = src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c src/index_spatial.c
+SOURCES = src/main.c src/benchmark.c $(COMMUNS)
+ENTETES = include/scene.h include/recherche.h include/naif.h include/grille.h include/quadtree.h include/index_spatial.h include/benchmark.h
 TEST = build/test_naif
 TEST_GRILLE = build/test_grille
 TEST_QUADTREE = build/test_quadtree
+TEST_MOUVEMENTS = build/test_mouvements
 
 .PHONY: all test clean
 
@@ -31,10 +32,15 @@ $(TEST_QUADTREE): tests/test_quadtree.c $(COMMUNS) $(ENTETES)
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_quadtree.c $(COMMUNS) -o $(TEST_QUADTREE) $(LDLIBS)
 
-test: $(TEST) $(TEST_GRILLE) $(TEST_QUADTREE)
+$(TEST_MOUVEMENTS): tests/test_mouvements.c $(COMMUNS) $(ENTETES)
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_mouvements.c $(COMMUNS) -o $(TEST_MOUVEMENTS) $(LDLIBS)
+
+test: $(TEST) $(TEST_GRILLE) $(TEST_QUADTREE) $(TEST_MOUVEMENTS)
 	./$(TEST)
 	./$(TEST_GRILLE)
 	./$(TEST_QUADTREE)
+	./$(TEST_MOUVEMENTS)
 
 clean:
 	rm -rf build

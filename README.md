@@ -1,6 +1,6 @@
 # Partitionnement spatial en C
 
-Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les étapes 1 à 4 sont implémentées : génération de scènes reproductibles, méthode naïve (force brute), grille uniforme et quadtree.
+Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les étapes 1 à 5 sont implémentées : scènes reproductibles, méthode naïve, grille uniforme, quadtree, mouvements et mesures de performance.
 
 ## Compilation
 
@@ -18,7 +18,7 @@ Pour supprimer le programme compilé : `make clean`.
 Sur Windows, dans un terminal où GCC est installé et accessible, par exemple avec MinGW-w64 :
 
 ```sh
-gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude src/main.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c -o scene.exe -lm
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude src/main.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c src/index_spatial.c src/benchmark.c -o scene.exe -lm
 ./scene.exe
 ```
 
@@ -38,7 +38,7 @@ Les paramètres sont facultatifs et se renseignent dans l'ordre. Par défaut, le
 
 Le nombre d'objets doit être compris entre 1 et 1 000 000. La graine est un entier entre 0 et 4 294 967 295. Une même graine et les mêmes paramètres produisent la même scène.
 
-Le monde mesure 1 000 × 1 000 unités. Chaque objet est un cercle identifié par un numéro, avec une position, un rayon et une vitesse. Les rayons homogènes valent 5 unités, les rayons variables sont compris entre 2 et 15 unités. Les amas sont répartis autour de quatre centres fixes. La vitesse est générée mais les objets ne se déplacent pas encore.
+Le monde mesure 1 000 × 1 000 unités. Chaque objet est un cercle identifié par un numéro, avec une position, un rayon et une vitesse. Les rayons homogènes valent 5 unités, les rayons variables sont compris entre 2 et 15 unités. Les amas sont répartis autour de quatre centres fixes. Les requêtes habituelles portent sur la scène initiale. Les commandes `simulation` et `benchmark` permettent aussi de déplacer les objets.
 
 ## Recherches naïves (étape 2)
 
@@ -129,7 +129,7 @@ Avec n objets et C cellules, construire la grille coûte O(n + C) en temps et en
 | k voisins, avec k ramené à min(k, n) et k > 0 | O(C + m × k), avec m objets réellement examinés |
 | Collisions | Somme des cellules et candidats parcourus pour chaque objet, jusqu'à O(n × C + n²) dans le pire cas |
 
-Les résultats utilisent les mêmes capacités de stockage que la méthode naïve. La grille est intéressante lorsque les objets sont répartis dans plusieurs cellules et que les recherches restent locales. Beaucoup d'objets dans une même cellule, ou un très grand rayon maximal, peuvent réduire son intérêt. Avec des cellules très petites, le coût de parcours des cellules augmente également. Les mesures de performance arriveront à l'étape 5.
+Les résultats utilisent les mêmes capacités de stockage que la méthode naïve. La grille est intéressante lorsque les objets sont répartis dans plusieurs cellules et que les recherches restent locales. Beaucoup d'objets dans une même cellule, ou un très grand rayon maximal, peuvent réduire son intérêt. Avec des cellules très petites, le coût de parcours des cellules augmente également. Le mode de mesure est décrit à l'étape 5 ci-dessous.
 
 ## Quadtree (étape 4)
 
@@ -177,7 +177,91 @@ On note n le nombre d'objets, T le nombre de nœuds, D la profondeur maximale, v
 | Collisions | Somme des nœuds et candidats parcourus pour chaque objet, jusqu'à O(n × T + n²) |
 | Mémoire supplémentaire de l'index | O(n + T), plus O(D + 1) pour les appels récursifs |
 
-L'arbre adapte la taille des zones à la répartition des objets. Une grande zone peu remplie peut rester entière, alors qu'une zone dense est subdivisée. Cela peut réduire le nombre de candidats pour les recherches locales, mais ne garantit pas un gain dans toutes les scènes. Les objets superposés, les grands rayons et les requêtes couvrant presque tout le monde limitent l'intérêt du découpage. Les résultats utilisent les mêmes capacités de stockage que les autres méthodes. Les mesures et la comparaison des temps seront réalisées à l'étape 5.
+L'arbre adapte la taille des zones à la répartition des objets. Une grande zone peu remplie peut rester entière, alors qu'une zone dense est subdivisée. Cela peut réduire le nombre de candidats pour les recherches locales, mais ne garantit pas un gain dans toutes les scènes. Les objets superposés, les grands rayons et les requêtes couvrant presque tout le monde limitent l'intérêt du découpage. Les résultats utilisent les mêmes capacités de stockage que les autres méthodes.
+
+## Mouvements et mesures (étape 5)
+
+### Lancer une simulation
+
+```sh
+./build/scene 1000 42 amas variable grille simulation 10
+./build/scene 1000 42 amas variable quadtree simulation 10
+```
+
+Ces commandes effectuent dix pas de temps. À chaque pas, le programme déplace les objets selon leurs vitesses, reconstruit l'index choisi puis compte les collisions. Il affiche la position du premier objet et le total des collisions. Remplacer la méthode par `naif` permet de comparer les résultats sur exactement les mêmes déplacements.
+
+Les cercles rebondissent sur les limites du monde en conservant la valeur absolue de leur vitesse. Le rayon est pris en compte pour garder le cercle entier à l'intérieur. Les collisions entre objets sont détectées mais ne modifient pas leur trajectoire. Un pas correspond à une unité de temps simulée, sans attente réelle ni animation.
+
+Déplacer les n objets coûte O(n) pour les vitesses générées et le pas de temps utilisé. La mise à jour se fait par reconstruction complète : O(n + C) pour la grille et O(n × (D + 1) + T) pour le quadtree. La méthode naïve lit directement les nouvelles positions et n'a aucun index à mettre à jour.
+
+### Mesurer et exporter en CSV
+
+```sh
+# Essai rapide
+./build/scene benchmark rapide mesures_rapides.csv
+
+# Campagne complète
+./build/scene benchmark complet mesures_completes.csv
+```
+
+Le nom de fichier doit être nouveau et son dossier doit déjà exister. Les campagnes précédentes ne sont pas écrasées. Sans paramètres, `./build/scene benchmark` choisit le profil rapide et crée `mesures.csv`.
+
+| Paramètre | Rapide | Complet |
+| --- | --- | --- |
+| Nombre d'objets | 100 et 1 000 | 100, 1 000, 5 000 et 20 000 |
+| Répartition | Uniforme et amas | Uniforme et amas |
+| Rayons | Homogènes et variables | Homogènes et variables |
+| Scènes | Statiques et dynamiques | Statiques et dynamiques |
+| Répétitions par combinaison | 1, graine 42 | 3, graines 42, 43 et 44 |
+| Pas par scène dynamique | 3 | 10 |
+| Méthodes | Naïf, grille et quadtree | Naïf, grille et quadtree |
+| Lignes de résultats | 48 | 288 |
+
+### Protocole de mesure
+
+- Les trois méthodes reçoivent les mêmes scènes, graines, déplacements et requêtes. Leur ordre d'exécution tourne entre les répétitions.
+- La construction initiale est mesurée vingt fois sur la scène de départ, puis moyennée. La destruction après chaque essai est exclue de ce temps.
+- Une scène statique est interrogée sans déplacement. Une scène dynamique avance d'un pas, reconstruit son index, puis exécute les requêtes, à chaque étape.
+- Les recherches utilisent seize rectangles de 200 × 200 unités et seize points répartis régulièrement dans le monde. Chaque recherche de voisins demande k = 5. Une recherche de collisions examine toute la scène et compte les paires sans les stocker.
+- Pour les requêtes, des lots sont répétés pendant au moins 5 ms avec `clock()` de la bibliothèque standard C. Le temps est divisé par le nombre d'appels. En dynamique, les moyennes de chaque étape sont ensuite moyennées avec le même poids.
+- La génération des scènes, les allocations des buffers de résultats, les affichages et l'écriture du CSV sont hors chronométrage. Le temps d'une requête inclut l'appel de l'interface commune et une petite consommation de ses résultats pour empêcher leur suppression par le compilateur.
+
+Les valeurs sont exprimées en **microsecondes**, avec 1 000 µs = 1 ms. Sur le Mac utilisé pour les essais, `clock()` mesure le temps CPU du processus. Sa précision dépend de la plateforme. La construction et les mises à jour très courtes peuvent être affectées par sa résolution et le coût du chronométrage. Un zéro peut donc signifier « trop court pour être distingué ». Pour le naïf, construction et mise à jour sont explicitement à zéro puisqu'il n'y a aucun index.
+
+### Lire les colonnes du CSV
+
+| Colonnes | Signification |
+| --- | --- |
+| `profil`, `n`, `repartition`, `tailles`, `scene`, `repetition`, `graine`, `methode` | Conditions de l'essai |
+| `etapes`, `constructions`, `k`, `requetes_distinctes` | Paramètres du protocole |
+| `construction_us` | Construction initiale moyenne, hors destruction finale |
+| `rectangle_us`, `voisins_us`, `collisions_us` | Temps moyen d'un appel de chaque type |
+| `deplacement_us` | Temps moyen pour déplacer toute la scène d'un pas |
+| `mise_a_jour_us` | Reconstruction moyenne après un pas, incluant la libération de l'ancien index |
+| `memoire_objets_octets` | Taille du tableau d'objets, commune aux méthodes |
+| `memoire_index_octets` | Mémoire additionnelle de l'index, maximum des états stables observés |
+| `memoire_resultats_octets` | Tableau des identifiants pour les rectangles et buffer de cinq voisins |
+| `appels_rectangle`, `appels_voisins`, `appels_collisions` | Nombre réel d'appels chronométrés, tous les pas réunis |
+| `collisions_fin` | Nombre de paires en collision au dernier état de la scène |
+| `clock_ticks_par_seconde` | Valeur de `CLOCKS_PER_SEC` sur la plateforme |
+
+La mémoire est comptée avec `sizeof` et le nombre de tableaux/nœuds effectivement alloués. Elle inclut la structure `Grille` ou `Quadtree` choisie, mais exclut l'enveloppe commune `IndexSpatial`, les surcoûts de l'allocateur, la pile et le reste du programme. Ce n'est pas une mesure de la RAM totale du processus. Le pic temporaire où l'ancien et le nouvel index coexistent pendant la reconstruction n'est pas compté. La méthode naïve a zéro octet d'index supplémentaire, mais conserve le même tableau d'objets.
+
+La campagne compare hors chronométrage trois indicateurs du dernier état : la somme des nombres d'objets trouvés dans les rectangles, la somme des identifiants des voisins augmentés de un, et le total des collisions. Ces contrôles simples ne prouvent pas l'égalité des listes. Ils complètent les tests C, qui comparent les listes complètes après des déplacements. Les temps varieront d'une exécution et d'une machine à l'autre. Pour la comparaison finale, utiliser les trois répétitions du profil complet et tenir compte du coût de mise à jour en scène dynamique.
+
+### Première campagne exécutée
+
+Le fichier [mesures_complet_20261128.csv](resultats/mesures_complet_20261128.csv) contient les 288 lignes mesurées le 28 novembre 2026 sur un Mac ARM64, avec Apple Clang 17 et les options `-std=c11 -Wall -Wextra -Wpedantic -O2`. Les mesures ont été prises sur le programme normal, sans instrumentation de test. Les commandes de compilation Windows sont documentées mais n'ont pas été testées sur cette machine.
+
+Extrait : médianes des trois répétitions pour 20 000 objets statiques, uniformément répartis, avec des rayons homogènes. Les temps des requêtes sont en microsecondes, sauf les collisions qui sont en millisecondes.
+
+| Méthode | Rectangle (µs) | 5 voisins (µs) | Collisions (ms) | Index (octets) |
+| --- | --- | --- | --- | --- |
+| Naïf | 62,89 | 48,69 | 132,83 | 0 |
+| Grille | 4,19 | 0,68 | 4,58 | 163 256 |
+| Quadtree | 2,16 | 0,25 | 5,58 | 675 984 |
+
+Le tableau des objets occupe 960 000 octets pour les trois méthodes, en plus de l'index. Dans cette même configuration statique, la construction médiane coûte environ 36 µs pour la grille et 291 µs pour le quadtree. Dans la configuration dynamique correspondante, la mise à jour médiane coûte environ 39 µs et 345 µs par pas. Cet extrait montre le compromis entre coût de préparation, mémoire et requêtes. Il ne suffit pas à désigner un gagnant pour toutes les scènes. L'étape 6 exploitera l'ensemble des résultats pour les conclusions de l'oral.
 
 ## Tester le programme
 
@@ -193,6 +277,8 @@ Les tests de la grille comparent les listes complètes avec la méthode naïve, 
 
 Les tests du quadtree comparent les résultats complets des trois méthodes sur 64 configurations générées, avec différents seuils et profondeurs. Ils vérifient aussi le découpage des zones, la présence de chaque objet dans une seule feuille, les contacts sur les séparations, les grandes tailles, les positions identiques, les scènes vides et le respect de la profondeur maximale.
 
+Les tests des mouvements vérifient les rebonds, les contacts exacts avec les bords et la conservation des vitesses. Les résultats complets des trois méthodes sont comparés après 320 pas et reconstructions, avec des répartitions et rayons différents. Le comptage mémoire est également vérifié sur de petits index connus.
+
 Sous Windows avec GCC :
 
 ```sh
@@ -202,6 +288,8 @@ gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_grille.c src/scen
 ./test_grille.exe
 gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_quadtree.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c -o test_quadtree.exe -lm
 ./test_quadtree.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_mouvements.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c src/index_spatial.c -o test_mouvements.exe -lm
+./test_mouvements.exe
 ```
 
 Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et doit trouver les cinq objets :
@@ -213,14 +301,18 @@ Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et 
 ## Organisation
 
 - `include/scene.h` : types et déclaration de la génération de scène
-- `src/scene.c` : génération des objets
+- `src/scene.c` : génération, déplacements et rebonds des objets
 - `include/recherche.h` et `src/recherche.c` : types de résultats, calculs géométriques et insertion des voisins, communs aux méthodes
 - `include/naif.h` et `src/naif.c` : recherches et collisions par force brute
 - `include/grille.h` et `src/grille.c` : construction, recherches et libération de la grille
 - `include/quadtree.h` et `src/quadtree.c` : construction récursive, recherches et libération du quadtree
+- `include/index_spatial.h` et `src/index_spatial.c` : interface commune des trois méthodes et comptage mémoire
+- `include/benchmark.h` et `src/benchmark.c` : protocole de mesure et export CSV
 - `src/main.c` : lecture des paramètres, lancement des requêtes et affichage
 - `tests/test_naif.c` : tests sur des scènes connues
 - `tests/test_grille.c` : tests de la grille et comparaison avec le naïf
 - `tests/test_quadtree.c` : tests de l'arbre et comparaison des trois méthodes
+- `tests/test_mouvements.c` : rebonds, reconstruction et comparaison sur des scènes mobiles
+- `resultats/` : mesures CSV réellement exécutées
 
-Les prochaines étapes ajouteront les mouvements, les mesures et une visualisation SVG. Pour le moment, le rendu reste uniquement textuel.
+L'étape 6 ajoutera une visualisation SVG, l'analyse finale des résultats et la préparation de l'oral. Pour le moment, le rendu reste uniquement textuel.

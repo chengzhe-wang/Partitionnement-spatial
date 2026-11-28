@@ -1,6 +1,5 @@
-#include "naif.h"
-#include "grille.h"
-#include "quadtree.h"
+#include "index_spatial.h"
+#include "benchmark.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -16,14 +15,9 @@ typedef enum {
     GENERATION,
     RECTANGLE,
     PROCHES,
-    COLLISIONS
+    COLLISIONS,
+    SIMULATION
 } Operation;
-
-typedef enum {
-    METHODE_NAIVE,
-    METHODE_GRILLE,
-    METHODE_QUADTREE
-} Methode;
 
 static void afficher_utilisation(const char *programme)
 {
@@ -37,8 +31,11 @@ static void afficher_utilisation(const char *programme)
             "  rectangle x_min y_min x_max y_max\n"
             "  proches x y k\n"
             "  collisions\n"
+            "  simulation etapes (entre 1 et 1000, un pas de temps par étape)\n"
+            "Mesures : %s benchmark [rapide|complet] [nouveau_fichier.csv]\n"
+            "  Par défaut : rapide et mesures.csv. Le fichier ne doit pas exister.\n"
             "Coordonnées entre 0 et 1000. Nombre entre 1 et 1000000.\n"
-            "Graine entre 0 et 4294967295. k entre 0 et 1000000.\n", programme);
+            "Graine entre 0 et 4294967295. k entre 0 et 1000000.\n", programme, programme);
 }
 
 static int lire_entier(const char *texte, unsigned long maximum,
@@ -85,9 +82,9 @@ int main(int argc, char *argv[])
     double point_x = 0.0;
     double point_y = 0.0;
     unsigned long k = 0;
+    unsigned long etapes = 0;
     Objet *objets;
-    Grille grille = {0};
-    Quadtree arbre = {0};
+    IndexSpatial index = {0};
     Methode choix = METHODE_NAIVE;
     int debut_requete = 5;
     const char *methode;
@@ -95,6 +92,16 @@ int main(int argc, char *argv[])
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         afficher_utilisation(argv[0]);
         return EXIT_SUCCESS;
+    }
+    if (argc > 1 && strcmp(argv[1], "benchmark") == 0) {
+        if (argc > 4 || (argc > 2 && strcmp(argv[2], "rapide") != 0 &&
+                         strcmp(argv[2], "complet") != 0)) {
+            afficher_utilisation(argv[0]);
+            return EXIT_FAILURE;
+        }
+        return lancer_benchmark(argc > 3 ? argv[3] : "mesures.csv",
+                                 argc > 2 && strcmp(argv[2], "complet") == 0)
+                   ? EXIT_SUCCESS : EXIT_FAILURE;
     }
     if ((argc > 1 && (!lire_entier(argv[1], NOMBRE_MAX, &nombre) || nombre == 0)) ||
         (argc > 2 && !lire_entier(argv[2], UINT32_MAX, &graine))) {
@@ -151,6 +158,9 @@ int main(int argc, char *argv[])
             operation = PROCHES;
         } else if (strcmp(argv[debut_requete], "collisions") == 0 && argc == debut_requete + 1) {
             operation = COLLISIONS;
+        } else if (strcmp(argv[debut_requete], "simulation") == 0 && argc == debut_requete + 2 &&
+                   lire_entier(argv[debut_requete + 1], 1000, &etapes) && etapes > 0) {
+            operation = SIMULATION;
         } else {
             afficher_utilisation(argv[0]);
             return EXIT_FAILURE;
@@ -163,16 +173,8 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
     generer_scene(objets, (size_t)nombre, (uint32_t)graine, repartition, tailles);
-    if (choix == METHODE_GRILLE &&
-        !construire_grille(&grille, objets, (size_t)nombre, TAILLE_CELLULE_DEFAUT)) {
-        fprintf(stderr, "Impossible de construire la grille.\n");
-        free(objets);
-        return EXIT_FAILURE;
-    }
-    if (choix == METHODE_QUADTREE &&
-        !construire_quadtree(&arbre, objets, (size_t)nombre,
-                             QUADTREE_CAPACITE_DEFAUT, QUADTREE_PROFONDEUR_DEFAUT)) {
-        fprintf(stderr, "Impossible de construire le quadtree.\n");
+    if (!construire_index(&index, choix, objets, (size_t)nombre)) {
+        fprintf(stderr, "Impossible de construire l'index spatial.\n");
         free(objets);
         return EXIT_FAILURE;
     }
@@ -191,10 +193,10 @@ int main(int argc, char *argv[])
 
     if (choix == METHODE_GRILLE) {
         printf("Grille : %zu x %zu cellules de %.0f unités\n",
-               grille.cote, grille.cote, grille.taille_cellule);
+               index.grille.cote, index.grille.cote, index.grille.taille_cellule);
     } else if (choix == METHODE_QUADTREE) {
         printf("Quadtree : %zu nœuds, seuil de %zu objets, profondeur maximale %zu\n",
-               arbre.nombre_noeuds, arbre.capacite, arbre.profondeur_max);
+               index.arbre.nombre_noeuds, index.arbre.capacite, index.arbre.profondeur_max);
     }
 
     if (operation == RECTANGLE) {
@@ -203,18 +205,11 @@ int main(int argc, char *argv[])
 
         if (ids == NULL) {
             fprintf(stderr, "Impossible d'allouer les résultats.\n");
-            liberer_grille(&grille);
-            liberer_quadtree(&arbre);
+            liberer_index(&index);
             free(objets);
             return EXIT_FAILURE;
         }
-        if (choix == METHODE_GRILLE) {
-            total = rechercher_rectangle_grille(&grille, zone, ids);
-        } else if (choix == METHODE_QUADTREE) {
-            total = rechercher_rectangle_quadtree(&arbre, zone, ids);
-        } else {
-            total = rechercher_rectangle_naif(objets, (size_t)nombre, zone, ids);
-        }
+        total = rectangle_index(&index, zone, ids);
         printf("\nRecherche %s : rectangle (%.2f, %.2f) à (%.2f, %.2f)\n",
                methode, zone.x_min, zone.y_min, zone.x_max, zone.y_max);
         printf("Objets intersectant le rectangle : %zu\n", total);
@@ -233,20 +228,12 @@ int main(int argc, char *argv[])
             voisins = malloc(capacite * sizeof(*voisins));
             if (voisins == NULL) {
                 fprintf(stderr, "Impossible d'allouer les résultats.\n");
-                liberer_grille(&grille);
-                liberer_quadtree(&arbre);
+                liberer_index(&index);
                 free(objets);
                 return EXIT_FAILURE;
             }
         }
-        if (choix == METHODE_GRILLE) {
-            total = rechercher_voisins_grille(&grille, point_x, point_y, capacite, voisins);
-        } else if (choix == METHODE_QUADTREE) {
-            total = rechercher_voisins_quadtree(&arbre, point_x, point_y, capacite, voisins);
-        } else {
-            total = rechercher_voisins_naif(objets, (size_t)nombre, point_x, point_y,
-                                            capacite, voisins);
-        }
+        total = voisins_index(&index, point_x, point_y, capacite, voisins);
         printf("\nRecherche %s : %lu voisins de (%.2f, %.2f)\n", methode, k, point_x, point_y);
         printf("Voisins trouvés : %zu (aperçu au maximum %d)\n", total, APERCU_RESULTATS);
         for (size_t i = 0; i < total && i < APERCU_RESULTATS; i++) {
@@ -267,24 +254,29 @@ int main(int argc, char *argv[])
                    (uint64_t)nombre * (nombre - 1) / 2);
         }
         fflush(stdout);
-        if (choix == METHODE_GRILLE) {
-            total = detecter_collisions_grille(&grille, paires, APERCU_RESULTATS);
-        } else if (choix == METHODE_QUADTREE) {
-            total = detecter_collisions_quadtree(&arbre, paires, APERCU_RESULTATS);
-        } else {
-            total = detecter_collisions_naif(objets, (size_t)nombre, paires, APERCU_RESULTATS);
-        }
+        total = collisions_index(&index, paires, APERCU_RESULTATS);
         printf("Paires en collision : %" PRIu64 " (aperçu au maximum %d)\n",
                total, APERCU_RESULTATS);
         for (size_t i = 0; i < total && i < APERCU_RESULTATS; i++) {
             printf("  Objets %zu et %zu\n", paires[i].id_a, paires[i].id_b);
         }
+    } else if (operation == SIMULATION) {
+        for (unsigned long etape = 1; etape <= etapes; etape++) {
+            deplacer_scene(objets, (size_t)nombre, 1.0);
+            if (!construire_index(&index, choix, objets, (size_t)nombre)) {
+                fprintf(stderr, "Impossible de mettre à jour l'index spatial.\n");
+                liberer_index(&index);
+                free(objets);
+                return EXIT_FAILURE;
+            }
+            printf("Étape %lu : objet 0 en (%.2f, %.2f), collisions = %" PRIu64 "\n",
+                   etape, objets[0].x, objets[0].y, collisions_index(&index, NULL, 0));
+        }
     } else {
         printf("\nPour lancer une recherche, voir : %s --help\n", argv[0]);
     }
 
-    liberer_grille(&grille);
-    liberer_quadtree(&arbre);
+    liberer_index(&index);
     free(objets);
     return EXIT_SUCCESS;
 }
