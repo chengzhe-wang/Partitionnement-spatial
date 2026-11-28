@@ -4,11 +4,12 @@ CPPFLAGS = -Iinclude
 LDLIBS = -lm
 
 PROGRAMME = build/scene
-COMMUNS = src/scene.c src/recherche.c src/naif.c src/grille.c
+COMMUNS = src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c
 SOURCES = src/main.c $(COMMUNS)
-ENTETES = include/scene.h include/recherche.h include/naif.h include/grille.h
+ENTETES = include/scene.h include/recherche.h include/naif.h include/grille.h include/quadtree.h
 TEST = build/test_naif
 TEST_GRILLE = build/test_grille
+TEST_QUADTREE = build/test_quadtree
 
 .PHONY: all test clean
 
@@ -26,9 +27,14 @@ $(TEST_GRILLE): tests/test_grille.c $(COMMUNS) $(ENTETES)
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_grille.c $(COMMUNS) -o $(TEST_GRILLE) $(LDLIBS)
 
-test: $(TEST) $(TEST_GRILLE)
+$(TEST_QUADTREE): tests/test_quadtree.c $(COMMUNS) $(ENTETES)
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_quadtree.c $(COMMUNS) -o $(TEST_QUADTREE) $(LDLIBS)
+
+test: $(TEST) $(TEST_GRILLE) $(TEST_QUADTREE)
 	./$(TEST)
 	./$(TEST_GRILLE)
+	./$(TEST_QUADTREE)
 
 clean:
 	rm -rf build

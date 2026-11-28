@@ -1,6 +1,6 @@
 # Partitionnement spatial en C
 
-Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les étapes 1 à 3 sont implémentées : génération de scènes reproductibles, méthode naïve (force brute) et grille uniforme.
+Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les étapes 1 à 4 sont implémentées : génération de scènes reproductibles, méthode naïve (force brute), grille uniforme et quadtree.
 
 ## Compilation
 
@@ -18,14 +18,14 @@ Pour supprimer le programme compilé : `make clean`.
 Sur Windows, dans un terminal où GCC est installé et accessible, par exemple avec MinGW-w64 :
 
 ```sh
-gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude src/main.c src/scene.c src/recherche.c src/naif.c src/grille.c -o scene.exe -lm
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude src/main.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c -o scene.exe -lm
 ./scene.exe
 ```
 
 ## Utilisation
 
 ```text
-scene [nombre] [graine] [uniforme|amas] [homogene|variable] [naif|grille] [requete]
+scene [nombre] [graine] [uniforme|amas] [homogene|variable] [naif|grille|quadtree] [requete]
 ```
 
 Les paramètres sont facultatifs et se renseignent dans l'ordre. Par défaut, le programme génère 100 objets, avec la graine 42, une répartition uniforme et des rayons homogènes. La méthode de recherche par défaut reste `naif`, les commandes des étapes précédentes fonctionnent toujours.
@@ -131,6 +131,54 @@ Avec n objets et C cellules, construire la grille coûte O(n + C) en temps et en
 
 Les résultats utilisent les mêmes capacités de stockage que la méthode naïve. La grille est intéressante lorsque les objets sont répartis dans plusieurs cellules et que les recherches restent locales. Beaucoup d'objets dans une même cellule, ou un très grand rayon maximal, peuvent réduire son intérêt. Avec des cellules très petites, le coût de parcours des cellules augmente également. Les mesures de performance arriveront à l'étape 5.
 
+## Quadtree (étape 4)
+
+Choisir `quadtree` au même emplacement que `naif` ou `grille` :
+
+```sh
+./build/scene 5 42 uniforme homogene quadtree rectangle 0 0 1000 1000
+./build/scene 1000 42 amas variable quadtree proches 250 250 3
+./build/scene 1000 42 amas variable quadtree collisions
+```
+
+Le programme affiche aussi le nombre de nœuds construits, le seuil de subdivision et la profondeur maximale autorisée. Avec seulement cinq objets et le seuil par défaut de huit, l'arbre reste une seule zone. Pour voir une structure divisée, essayer au moins quelques centaines d'objets :
+
+```sh
+./build/scene 1000 42 amas variable quadtree
+```
+
+Cette commande décrit la structure dans le terminal. Le dessin des zones reste prévu à l'étape 6.
+
+### Principe
+
+La racine représente tout le monde. Une zone contenant plus de huit centres d'objets est divisée en quatre zones égales. Chaque enfant est ensuite divisé selon la même règle, jusqu'à une profondeur maximale de huit, la racine étant au niveau zéro.
+
+Une zone sans enfants s'appelle une **feuille**. Chaque objet est rangé dans une seule feuille selon son centre. Sur une séparation, on choisit la moitié aux coordonnées supérieures. Le cercle peut déborder de sa feuille, donc les recherches doivent aussi tenir compte des rayons.
+
+La limite de profondeur empêche des divisions sans fin lorsque plusieurs objets ont exactement la même position. Une feuille arrivée à cette limite peut contenir plus de huit objets.
+
+- **Rectangle** : agrandir la zone demandée du rayon maximal, puis descendre seulement dans les nœuds qui touchent cette zone agrandie. Dans les feuilles retenues, tester chaque cercle contre le rectangle original.
+- **Voisins** : visiter d'abord le quadrant du point demandé. Dès que k voisins sont connus, ignorer les sous-arbres trop éloignés pour améliorer le résultat. Une distance égale reste examinée pour départager les identifiants.
+- **Collisions** : pour chaque objet, parcourir les nœuds à portée de son rayon plus le rayon maximal. Effectuer le test exact dans les feuilles et conserver uniquement les paires d'indices `j > i`.
+
+Les trois méthodes utilisent les mêmes règles géométriques. Les objets trouvés et les paires détectées doivent être identiques, même si leur ordre de parcours et les aperçus diffèrent. Les voisins gardent le même ordre par distance puis identifiant.
+
+Le seuil et la profondeur par défaut sont définis dans `include/quadtree.h`. L'interface C permet de les choisir à la construction, avec un seuil d'au moins un objet et une profondeur entre 0 et 16. Une profondeur de zéro désactive les subdivisions. Comme la grille, l'arbre emprunte le tableau d'objets et doit être reconstruit après un changement de positions ou de rayons.
+
+### Coûts et limites
+
+On note n le nombre d'objets, T le nombre de nœuds, D la profondeur maximale, v le nombre de nœuds visités et m le nombre d'objets candidats examinés.
+
+| Opération | Coût de cette implémentation |
+| --- | --- |
+| Construction | O(n × (D + 1) + T) dans le pire cas, chaque centre étant redistribué au plus D fois |
+| Rectangle | O(v + m), jusqu'à O(T + n) |
+| k voisins, avec k ramené à min(k, n) et k > 0 | O(v + m × k), jusqu'à O(T + n × k) |
+| Collisions | Somme des nœuds et candidats parcourus pour chaque objet, jusqu'à O(n × T + n²) |
+| Mémoire supplémentaire de l'index | O(n + T), plus O(D + 1) pour les appels récursifs |
+
+L'arbre adapte la taille des zones à la répartition des objets. Une grande zone peu remplie peut rester entière, alors qu'une zone dense est subdivisée. Cela peut réduire le nombre de candidats pour les recherches locales, mais ne garantit pas un gain dans toutes les scènes. Les objets superposés, les grands rayons et les requêtes couvrant presque tout le monde limitent l'intérêt du découpage. Les résultats utilisent les mêmes capacités de stockage que les autres méthodes. Les mesures et la comparaison des temps seront réalisées à l'étape 5.
+
 ## Tester le programme
 
 Sur macOS et Linux :
@@ -143,6 +191,8 @@ Les tests utilisent de petites scènes dont les réponses sont connues à l'avan
 
 Les tests de la grille comparent les listes complètes avec la méthode naïve, et pas seulement leurs totaux. Ils couvrent les frontières des cellules et du monde, les objets superposés, les grands rayons, la reconstruction de l'index et 64 configurations générées combinant graines, répartitions, rayons et tailles de cellule.
 
+Les tests du quadtree comparent les résultats complets des trois méthodes sur 64 configurations générées, avec différents seuils et profondeurs. Ils vérifient aussi le découpage des zones, la présence de chaque objet dans une seule feuille, les contacts sur les séparations, les grandes tailles, les positions identiques, les scènes vides et le respect de la profondeur maximale.
+
 Sous Windows avec GCC :
 
 ```sh
@@ -150,6 +200,8 @@ gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_naif.c src/naif.c
 ./test_naif.exe
 gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_grille.c src/scene.c src/recherche.c src/naif.c src/grille.c -o test_grille.exe -lm
 ./test_grille.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_quadtree.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c -o test_quadtree.exe -lm
+./test_quadtree.exe
 ```
 
 Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et doit trouver les cinq objets :
@@ -165,8 +217,10 @@ Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et 
 - `include/recherche.h` et `src/recherche.c` : types de résultats, calculs géométriques et insertion des voisins, communs aux méthodes
 - `include/naif.h` et `src/naif.c` : recherches et collisions par force brute
 - `include/grille.h` et `src/grille.c` : construction, recherches et libération de la grille
+- `include/quadtree.h` et `src/quadtree.c` : construction récursive, recherches et libération du quadtree
 - `src/main.c` : lecture des paramètres, lancement des requêtes et affichage
 - `tests/test_naif.c` : tests sur des scènes connues
 - `tests/test_grille.c` : tests de la grille et comparaison avec le naïf
+- `tests/test_quadtree.c` : tests de l'arbre et comparaison des trois méthodes
 
-Les prochaines étapes ajouteront le quadtree, les mouvements, les mesures et une visualisation SVG. Pour le moment, le rendu reste uniquement textuel.
+Les prochaines étapes ajouteront les mouvements, les mesures et une visualisation SVG. Pour le moment, le rendu reste uniquement textuel.

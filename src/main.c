@@ -1,5 +1,6 @@
 #include "naif.h"
 #include "grille.h"
+#include "quadtree.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -18,13 +19,20 @@ typedef enum {
     COLLISIONS
 } Operation;
 
+typedef enum {
+    METHODE_NAIVE,
+    METHODE_GRILLE,
+    METHODE_QUADTREE
+} Methode;
+
 static void afficher_utilisation(const char *programme)
 {
     fprintf(stderr,
             "Utilisation : %s [nombre] [graine] [uniforme|amas] "
-            "[homogene|variable] [naif|grille] [requete]\n"
+            "[homogene|variable] [naif|grille|quadtree] [requete]\n"
             "Méthode facultative après les quatre paramètres de scène :\n"
-            "  naif (par défaut) ou grille (cellules de 50 unités)\n"
+            "  naif (par défaut), grille (cellules de 50 unités),\n"
+            "  quadtree (division adaptative en quatre zones)\n"
             "Requêtes facultatives :\n"
             "  rectangle x_min y_min x_max y_max\n"
             "  proches x y k\n"
@@ -79,7 +87,8 @@ int main(int argc, char *argv[])
     unsigned long k = 0;
     Objet *objets;
     Grille grille = {0};
-    int utiliser_grille = 0;
+    Quadtree arbre = {0};
+    Methode choix = METHODE_NAIVE;
     int debut_requete = 5;
     const char *methode;
 
@@ -109,11 +118,23 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (argc > 5 && (strcmp(argv[5], "grille") == 0 || strcmp(argv[5], "naif") == 0)) {
-        utiliser_grille = strcmp(argv[5], "grille") == 0;
-        debut_requete = 6;
+    if (argc > 5) {
+        if (strcmp(argv[5], "grille") == 0) {
+            choix = METHODE_GRILLE;
+            debut_requete = 6;
+        } else if (strcmp(argv[5], "quadtree") == 0) {
+            choix = METHODE_QUADTREE;
+            debut_requete = 6;
+        } else if (strcmp(argv[5], "naif") == 0) {
+            debut_requete = 6;
+        }
     }
-    methode = utiliser_grille ? "par grille" : "naïve";
+    methode = "naïve";
+    if (choix == METHODE_GRILLE) {
+        methode = "par grille";
+    } else if (choix == METHODE_QUADTREE) {
+        methode = "par quadtree";
+    }
 
     if (argc > debut_requete) {
         if (strcmp(argv[debut_requete], "rectangle") == 0 && argc == debut_requete + 5 &&
@@ -142,9 +163,16 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
     generer_scene(objets, (size_t)nombre, (uint32_t)graine, repartition, tailles);
-    if (utiliser_grille &&
+    if (choix == METHODE_GRILLE &&
         !construire_grille(&grille, objets, (size_t)nombre, TAILLE_CELLULE_DEFAUT)) {
         fprintf(stderr, "Impossible de construire la grille.\n");
+        free(objets);
+        return EXIT_FAILURE;
+    }
+    if (choix == METHODE_QUADTREE &&
+        !construire_quadtree(&arbre, objets, (size_t)nombre,
+                             QUADTREE_CAPACITE_DEFAUT, QUADTREE_PROFONDEUR_DEFAUT)) {
+        fprintf(stderr, "Impossible de construire le quadtree.\n");
         free(objets);
         return EXIT_FAILURE;
     }
@@ -161,9 +189,12 @@ int main(int argc, char *argv[])
                objets[i].vitesse_x, objets[i].vitesse_y);
     }
 
-    if (utiliser_grille) {
+    if (choix == METHODE_GRILLE) {
         printf("Grille : %zu x %zu cellules de %.0f unités\n",
                grille.cote, grille.cote, grille.taille_cellule);
+    } else if (choix == METHODE_QUADTREE) {
+        printf("Quadtree : %zu nœuds, seuil de %zu objets, profondeur maximale %zu\n",
+               arbre.nombre_noeuds, arbre.capacite, arbre.profondeur_max);
     }
 
     if (operation == RECTANGLE) {
@@ -173,11 +204,17 @@ int main(int argc, char *argv[])
         if (ids == NULL) {
             fprintf(stderr, "Impossible d'allouer les résultats.\n");
             liberer_grille(&grille);
+            liberer_quadtree(&arbre);
             free(objets);
             return EXIT_FAILURE;
         }
-        total = utiliser_grille ? rechercher_rectangle_grille(&grille, zone, ids)
-                                : rechercher_rectangle_naif(objets, (size_t)nombre, zone, ids);
+        if (choix == METHODE_GRILLE) {
+            total = rechercher_rectangle_grille(&grille, zone, ids);
+        } else if (choix == METHODE_QUADTREE) {
+            total = rechercher_rectangle_quadtree(&arbre, zone, ids);
+        } else {
+            total = rechercher_rectangle_naif(objets, (size_t)nombre, zone, ids);
+        }
         printf("\nRecherche %s : rectangle (%.2f, %.2f) à (%.2f, %.2f)\n",
                methode, zone.x_min, zone.y_min, zone.x_max, zone.y_max);
         printf("Objets intersectant le rectangle : %zu\n", total);
@@ -197,14 +234,19 @@ int main(int argc, char *argv[])
             if (voisins == NULL) {
                 fprintf(stderr, "Impossible d'allouer les résultats.\n");
                 liberer_grille(&grille);
+                liberer_quadtree(&arbre);
                 free(objets);
                 return EXIT_FAILURE;
             }
         }
-        total = utiliser_grille
-                    ? rechercher_voisins_grille(&grille, point_x, point_y, capacite, voisins)
-                    : rechercher_voisins_naif(objets, (size_t)nombre, point_x, point_y,
-                                              capacite, voisins);
+        if (choix == METHODE_GRILLE) {
+            total = rechercher_voisins_grille(&grille, point_x, point_y, capacite, voisins);
+        } else if (choix == METHODE_QUADTREE) {
+            total = rechercher_voisins_quadtree(&arbre, point_x, point_y, capacite, voisins);
+        } else {
+            total = rechercher_voisins_naif(objets, (size_t)nombre, point_x, point_y,
+                                            capacite, voisins);
+        }
         printf("\nRecherche %s : %lu voisins de (%.2f, %.2f)\n", methode, k, point_x, point_y);
         printf("Voisins trouvés : %zu (aperçu au maximum %d)\n", total, APERCU_RESULTATS);
         for (size_t i = 0; i < total && i < APERCU_RESULTATS; i++) {
@@ -216,16 +258,22 @@ int main(int argc, char *argv[])
         PaireCollision paires[APERCU_RESULTATS];
         uint64_t total;
 
-        if (utiliser_grille) {
+        if (choix == METHODE_GRILLE) {
             printf("\nDétection des collisions par grille uniforme...\n");
+        } else if (choix == METHODE_QUADTREE) {
+            printf("\nDétection des collisions par quadtree...\n");
         } else {
             printf("\nDétection naïve des collisions (%" PRIu64 " paires à tester)...\n",
                    (uint64_t)nombre * (nombre - 1) / 2);
         }
         fflush(stdout);
-        total = utiliser_grille
-                    ? detecter_collisions_grille(&grille, paires, APERCU_RESULTATS)
-                    : detecter_collisions_naif(objets, (size_t)nombre, paires, APERCU_RESULTATS);
+        if (choix == METHODE_GRILLE) {
+            total = detecter_collisions_grille(&grille, paires, APERCU_RESULTATS);
+        } else if (choix == METHODE_QUADTREE) {
+            total = detecter_collisions_quadtree(&arbre, paires, APERCU_RESULTATS);
+        } else {
+            total = detecter_collisions_naif(objets, (size_t)nombre, paires, APERCU_RESULTATS);
+        }
         printf("Paires en collision : %" PRIu64 " (aperçu au maximum %d)\n",
                total, APERCU_RESULTATS);
         for (size_t i = 0; i < total && i < APERCU_RESULTATS; i++) {
@@ -236,6 +284,7 @@ int main(int argc, char *argv[])
     }
 
     liberer_grille(&grille);
+    liberer_quadtree(&arbre);
     free(objets);
     return EXIT_SUCCESS;
 }
