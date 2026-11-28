@@ -1,6 +1,6 @@
 # Partitionnement spatial en C
 
-Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les étapes 1 à 5 sont implémentées : scènes reproductibles, méthode naïve, grille uniforme, quadtree, mouvements et mesures de performance.
+Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les six étapes sont implémentées : scènes reproductibles, méthode naïve, grille uniforme, quadtree, mouvements, mesures de performance, export SVG et analyse des résultats.
 
 ## Compilation
 
@@ -18,7 +18,7 @@ Pour supprimer le programme compilé : `make clean`.
 Sur Windows, dans un terminal où GCC est installé et accessible, par exemple avec MinGW-w64 :
 
 ```sh
-gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude src/main.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c src/index_spatial.c src/benchmark.c -o scene.exe -lm
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude src/main.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c src/index_spatial.c src/benchmark.c src/svg.c -o scene.exe -lm
 ./scene.exe
 ```
 
@@ -147,7 +147,7 @@ Le programme affiche aussi le nombre de nœuds construits, le seuil de subdivisi
 ./build/scene 1000 42 amas variable quadtree
 ```
 
-Cette commande décrit la structure dans le terminal. Le dessin des zones reste prévu à l'étape 6.
+Cette commande décrit la structure dans le terminal. La commande `svg`, décrite à l'étape 6, dessine les zones dans une image.
 
 ### Principe
 
@@ -261,7 +261,124 @@ Extrait : médianes des trois répétitions pour 20 000 objets statiques, unifor
 | Grille | 4,19 | 0,68 | 4,58 | 163 256 |
 | Quadtree | 2,16 | 0,25 | 5,58 | 675 984 |
 
-Le tableau des objets occupe 960 000 octets pour les trois méthodes, en plus de l'index. Dans cette même configuration statique, la construction médiane coûte environ 36 µs pour la grille et 291 µs pour le quadtree. Dans la configuration dynamique correspondante, la mise à jour médiane coûte environ 39 µs et 345 µs par pas. Cet extrait montre le compromis entre coût de préparation, mémoire et requêtes. Il ne suffit pas à désigner un gagnant pour toutes les scènes. L'étape 6 exploitera l'ensemble des résultats pour les conclusions de l'oral.
+Le tableau des objets occupe 960 000 octets pour les trois méthodes, en plus de l'index. Dans cette même configuration statique, la construction médiane coûte environ 36 µs pour la grille et 291 µs pour le quadtree. Dans la configuration dynamique correspondante, la mise à jour médiane coûte environ 39 µs et 345 µs par pas. Cet extrait montre le compromis entre coût de préparation, mémoire et requêtes. Il ne suffit pas à désigner un gagnant pour toutes les scènes. L'analyse des deux campagnes figure ci-dessous.
+
+## Visualisation SVG (étape 6)
+
+Le programme génère une image ouvrable dans un navigateur, sans bibliothèque graphique à installer :
+
+```sh
+./build/scene 400 42 amas variable quadtree svg ma_scene.svg
+
+# Image du même monde après quarante pas de déplacement
+./build/scene 400 42 amas variable quadtree svg ma_scene_apres_40_pas.svg 40
+```
+
+Sur Mac, `open ma_scene.svg` ouvre l'image. Sur les autres systèmes, ouvrir le fichier avec un navigateur. Remplacer `quadtree` par `grille` ou `naif` permet de comparer les partitions sur les mêmes objets. Le fichier de destination doit être nouveau et son dossier doit exister. Le nombre de pas est facultatif, entre 0 et 1 000, avec 0 par défaut.
+
+- Les cercles bleus n'ont aucune collision. Les cercles rouges participent à au moins une collision, y compris un simple contact.
+- Le compteur indique toutes les paires détectées. L'affichage des collisions n'est pas limité aux dix premières paires du terminal.
+- Les traits gris représentent les cellules de la grille ou les feuilles du quadtree. La méthode naïve n'a pas de partitions.
+- Le titre rappelle la méthode, la graine, la répartition, les rayons et le nombre de pas. Survoler un cercle affiche son identifiant.
+
+Entre 200 et 500 objets donnent une image facile à lire. L'export produit un instantané fixe. Après plusieurs pas, les structures sont reconstruites avant de dessiner l'état final.
+
+Les exemples fournis utilisent 400 objets et la graine 42 :
+
+| Image | Ce qu'elle montre |
+| --- | --- |
+| [Amas, méthode naïve](visualisations/amas_naif.svg) | Les objets et leurs collisions |
+| [Amas, grille](visualisations/amas_grille.svg) | Le découpage régulier en cellules |
+| [Amas, quadtree](visualisations/amas_quadtree.svg) | Des zones plus petites dans les régions denses |
+| [Quadtree après 40 pas](visualisations/amas_quadtree_apres_40_pas.svg) | Le déplacement des objets et les nouvelles partitions |
+| [Répartition uniforme, grille](visualisations/uniforme_grille.svg) | Une autre distribution avec les mêmes réglages |
+
+![Exemple de quadtree et de collisions](visualisations/amas_quadtree.svg)
+
+L'export réutilise les recherches par rectangle de l'index pour trouver les candidats, puis applique le test exact entre cercles. Il marque les objets avec un tableau de booléens au lieu de stocker toutes les paires. Une table triée relie les identifiants aux indices, même s'ils sont différents. La mémoire temporaire est donc O(n), et non O(nombre de paires). Le temps d'export inclut ces recherches et l'écriture du dessin. Il n'entre pas dans les mesures du benchmark.
+
+## Analyse des résultats
+
+### Sources et méthode de lecture
+
+Cette analyse utilise comme source principale [mesures_completes.csv](mesures_completes.csv), soit 288 lignes couvrant 32 conditions de scène, trois méthodes et trois graines. Pour une condition et une méthode données, on prend la **médiane des trois répétitions**, sans mélanger les tailles, les distributions ou les scènes statiques et dynamiques.
+
+La campagne [mesures_complet_20261128.csv](resultats/mesures_complet_20261128.csv), présentée à l'étape 5, sert de comparaison indépendante. Ses mesures ne sont pas fusionnées avec celles de la campagne principale. Les deux fichiers ont les mêmes paramètres et les mêmes totaux de collisions pour chaque essai correspondant. La source principale a pour empreinte SHA-256 `b9b51ca4a285e9a09f2e2eadd54b1cfa9f7aed07f857b812a39ca7b3be2fac78`.
+
+Les graphiques utilisent les médianes, avec le minimum et le maximum des trois graines pour montrer leur étendue. Ces étendues ne sont pas des intervalles de confiance. Les petites différences ne suffisent pas à établir une supériorité générale. Sur les deux campagnes, la méthode la plus rapide est la même dans 32 conditions sur 32 pour les voisins et les collisions, et dans 31 sur 32 pour les rectangles.
+
+### Effet du nombre d'objets et comparaison avec la théorie
+
+![Temps de détection des collisions](resultats/graphiques/collisions.png)
+
+Entre 1 000 et 20 000 objets, n est multiplié par 20. Pour une scène statique uniforme à rayons homogènes :
+
+| Opération naïve | Complexité de notre code | Facteur théorique lié à n | Facteur de temps observé |
+| --- | --- | --- | --- |
+| Rectangle | O(n) | ×20 | ×36,1 |
+| 5 voisins | O(n × k), avec k fixé à 5 | ×20 | ×17,9 |
+| Toutes les collisions | O(n²) | Environ ×400 | ×407,6 |
+
+La croissance des collisions naïves correspond bien au nombre de paires `n × (n - 1) / 2`. Les recherches linéaires ne suivent pas exactement le facteur 20. Les branchements, le cache, le nombre de résultats écrits et la résolution du chronomètre influencent les constantes. Une complexité décrit une tendance, pas un temps exact.
+
+Dans cette même comparaison, les collisions de la grille sont multipliées par environ 498 et celles du quadtree par 122. Les deux structures restent beaucoup plus rapides que le naïf à 20 000 objets. Elles ne rendent cependant pas la détection linéaire dans toutes les scènes. Le monde conserve la même surface, donc ajouter des objets augmente la densité et le nombre de candidats. Dans notre code, les cas défavorables restent quadratiques pour une profondeur et un découpage fixés.
+
+La recherche de voisins dans la grille n'augmente pas toujours avec n. Dans cette configuration, elle devient même plus rapide entre 1 000 et 20 000 objets. Le code commence dans la cellule du point demandé. Une cellule plus remplie peut fournir rapidement cinq bons candidats et permettre d'écarter davantage de cellules. C'est une explication possible tirée du fonctionnement de l'algorithme, pas une conclusion issue d'un profilage détaillé.
+
+### Répartition et taille des objets
+
+Temps médians d'une détection de toutes les collisions à **20 000 objets statiques**, en millisecondes :
+
+| Répartition | Rayons | Naïf | Grille | Quadtree |
+| --- | --- | --- | --- | --- |
+| Uniforme | Homogènes | 137,94 | 4,61 | 5,63 |
+| Uniforme | Variables | 137,58 | 9,54 | 12,18 |
+| Amas | Homogènes | 139,58 | 23,47 | 13,35 |
+| Amas | Variables | 147,57 | 45,75 | 41,15 |
+
+La grille est très efficace sur les scènes uniformes. En amas, certaines cellules contiennent beaucoup plus d'objets. Le quadtree peut subdiviser ces zones denses et devient ici plus rapide pour les collisions à 20 000 objets. Ce résultat ne vaut pas automatiquement pour tous les effectifs : sur l'ensemble des 32 conditions mesurées, la grille est la plus rapide pour les collisions dans 28 cas, le quadtree dans 4.
+
+Les grands rayons élargissent les recherches de candidats et augmentent les collisions réelles. En uniforme à 20 000 objets, passer des rayons homogènes aux variables fait notamment passer le temps de la grille de 4,61 à 9,54 ms. Ce test ne mesure pas uniquement l'effet de l'hétérogénéité : les rayons homogènes valent 5, alors que la distribution variable entre 2 et 15 a une moyenne théorique de 8,5. Les deux scènes sont également générées séparément.
+
+### Requêtes locales et coût de construction
+
+![Temps des requêtes locales](resultats/graphiques/requetes.png)
+
+Le quadtree obtient le meilleur temps médian pour les cinq voisins dans les 32 conditions testées. À 20 000 objets statiques de rayons variables en amas, il prend environ **0,147 µs** par requête, contre **14,0 µs** pour la grille et **50,8 µs** pour le naïf. Pour les rectangles, le quadtree est le plus rapide dans 20 conditions et la grille dans 12.
+
+Ces résultats doivent être mis en regard de la préparation de l'index. À 20 000 objets uniformes de rayons variables, la construction médiane coûte **37,45 µs** pour la grille et **303,65 µs** pour le quadtree. Une structure plus chère à construire peut être intéressante si la scène reste statique et si l'on effectue beaucoup de recherches. Pour très peu de requêtes, le coût de construction peut dominer.
+
+### Scènes dynamiques et mémoire
+
+![Temps d'un pas dynamique et mémoire](resultats/graphiques/dynamique_memoire.png)
+
+À 20 000 objets de rayons variables, la reconstruction médiane par pas vaut **38,2 µs** pour la grille et **350,8 µs** pour le quadtree en uniforme. En amas, elle vaut **38,8 µs** et **418,4 µs**. Le naïf n'a aucun index à reconstruire.
+
+Pour estimer un pas qui effectue une détection de toutes les collisions, on additionne, **pour chaque répétition**, `deplacement_us + mise_a_jour_us + collisions_us`, puis on prend la médiane des trois sommes. Ce total est une estimation à partir de mesures séparées, pas le chronométrage d'une image complète de jeu. Il exclut notamment rendu, entrées, autres requêtes et construction initiale.
+
+| Répartition, rayons variables | Naïf (ms/pas) | Grille (ms/pas) | Quadtree (ms/pas) |
+| --- | --- | --- | --- |
+| Uniforme, 20 000 objets | 138,87 | 9,63 | 12,50 |
+| Amas, 20 000 objets | 147,49 | 45,24 | 41,09 |
+
+Dans les petites scènes, il faut aussi tenir compte de cette mise à jour. Pour 100 objets uniformes de rayon 5, l'estimation est de **4,21 µs** pour le naïf, **2,68 µs** pour la grille et **6,30 µs** pour le quadtree. Le quadtree a de bonnes requêtes mais sa reconstruction n'est pas amortie dans ce scénario précis. Ces très petites durées sont particulièrement sensibles au chronométrage.
+
+La mémoire additionnelle de la grille reste de **163 256 octets** à 20 000 objets avec les réglages actuels. Pour le quadtree dynamique de rayons variables, la médiane des maxima observés vaut **689 744 octets** en uniforme et **794 384 octets** en amas. Le tableau des objets ajoute **960 000 octets** à chacune des méthodes. Zéro octet d'index pour le naïf ne signifie donc pas zéro mémoire utilisée. Le pic temporaire de reconstruction et le surcoût de l'allocateur restent exclus.
+
+### Choix selon le type de scène
+
+| Besoin | Choix suggéré par nos mesures | Justification et limite |
+| --- | --- | --- |
+| Référence de correction, prototype avec très peu d'objets | Naïf | Code simple, pas de préparation. Les collisions deviennent rapidement coûteuses lorsque n augmente. |
+| Nombreuses particules bien réparties, mouvements fréquents et collisions | Grille | Construction et mise à jour peu coûteuses, bonne détection locale, mémoire prévisible. Les amas réduisent son intérêt. |
+| Beaucoup de recherches d'ennemis proches ou de zones visibles dans une scène surtout statique | Quadtree | Bon temps de requête, découpage adapté aux régions denses. Il faut amortir sa construction et accepter davantage de mémoire. |
+| Amas denses à 20 000 objets | Quadtree à comparer à la grille | Meilleur temps de collision ici, mais la grille gagne encore dans plusieurs scènes en amas plus petites. |
+
+Les résultats ne désignent donc pas un algorithme gagnant pour tous les jeux. Il faut comparer le coût total correspondant au nombre réel de déplacements, de recherches et de détections de collisions.
+
+Limites de l'étude : quatre tailles de scène, trois graines, un monde de taille fixe, quatre amas prédéfinis, une grille de 50 unités, un quadtree de seuil 8 et de profondeur 8, k = 5 et seize requêtes fixes. Le test dynamique ne couvre que dix pas. Les temps sont des temps CPU de ce programme, pas une garantie de fréquence d'affichage. Les chronomètres, la consommation des résultats, le compilateur et le matériel influencent particulièrement les requêtes très courtes. Des objets géants, d'autres tailles de cellules, des distributions très différentes ou de longs déplacements demanderaient d'autres mesures.
+
+Les trois graphiques sont également disponibles en SVG dans [resultats/graphiques](resultats/graphiques). Ils sont des exports fixes des CSV cités, pas des graphiques qui se mettent à jour automatiquement lors d'une nouvelle campagne.
 
 ## Tester le programme
 
@@ -279,6 +396,8 @@ Les tests du quadtree comparent les résultats complets des trois méthodes sur 
 
 Les tests des mouvements vérifient les rebonds, les contacts exacts avec les bords et la conservation des vitesses. Les résultats complets des trois méthodes sont comparés après 320 pas et reconstructions, avec des répartitions et rayons différents. Le comptage mémoire est également vérifié sur de petits index connus.
 
+Les tests SVG vérifient les couleurs de collision pour les trois méthodes, les contacts et grands rayons, les identifiants non consécutifs, les partitions, les scènes vides, les déplacements et la préservation d'un fichier déjà présent. Un cas de 50 objets superposés vérifie que les 1 225 collisions sont bien comptées et les 50 objets marqués.
+
 Sous Windows avec GCC :
 
 ```sh
@@ -290,6 +409,13 @@ gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_quadtree.c src/sc
 ./test_quadtree.exe
 gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_mouvements.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c src/index_spatial.c -o test_mouvements.exe -lm
 ./test_mouvements.exe
+```
+
+Pour compiler aussi le test SVG sous Windows, créer d'abord le dossier `build` s'il n'existe pas, puis lancer :
+
+```sh
+gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude tests/test_svg.c src/svg.c src/scene.c src/recherche.c src/naif.c src/grille.c src/quadtree.c src/index_spatial.c -o test_svg.exe -lm
+./test_svg.exe
 ```
 
 Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et doit trouver les cinq objets :
@@ -308,11 +434,15 @@ Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et 
 - `include/quadtree.h` et `src/quadtree.c` : construction récursive, recherches et libération du quadtree
 - `include/index_spatial.h` et `src/index_spatial.c` : interface commune des trois méthodes et comptage mémoire
 - `include/benchmark.h` et `src/benchmark.c` : protocole de mesure et export CSV
+- `include/svg.h` et `src/svg.c` : export des objets, partitions et collisions en SVG
 - `src/main.c` : lecture des paramètres, lancement des requêtes et affichage
 - `tests/test_naif.c` : tests sur des scènes connues
 - `tests/test_grille.c` : tests de la grille et comparaison avec le naïf
 - `tests/test_quadtree.c` : tests de l'arbre et comparaison des trois méthodes
 - `tests/test_mouvements.c` : rebonds, reconstruction et comparaison sur des scènes mobiles
+- `tests/test_svg.c` : vérification des exports SVG
 - `resultats/` : mesures CSV réellement exécutées
+- `resultats/graphiques/` : graphiques de l'analyse en SVG et PNG
+- `visualisations/` : exemples de scènes SVG générées par le programme C
 
-L'étape 6 ajoutera une visualisation SVG, l'analyse finale des résultats et la préparation de l'oral. Pour le moment, le rendu reste uniquement textuel.
+Le programme et l'export de scènes restent entièrement en C11, sans dépendance graphique. Les graphiques statistiques sont des fichiers d'analyse séparés et ne sont pas nécessaires à la compilation.

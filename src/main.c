@@ -1,5 +1,6 @@
 #include "index_spatial.h"
 #include "benchmark.h"
+#include "svg.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -16,7 +17,8 @@ typedef enum {
     RECTANGLE,
     PROCHES,
     COLLISIONS,
-    SIMULATION
+    SIMULATION,
+    VISUALISATION
 } Operation;
 
 static void afficher_utilisation(const char *programme)
@@ -32,6 +34,7 @@ static void afficher_utilisation(const char *programme)
             "  proches x y k\n"
             "  collisions\n"
             "  simulation etapes (entre 1 et 1000, un pas de temps par étape)\n"
+            "  svg nouveau_fichier.svg [etapes] (0 à 1000, 0 par défaut)\n"
             "Mesures : %s benchmark [rapide|complet] [nouveau_fichier.csv]\n"
             "  Par défaut : rapide et mesures.csv. Le fichier ne doit pas exister.\n"
             "Coordonnées entre 0 et 1000. Nombre entre 1 et 1000000.\n"
@@ -83,6 +86,7 @@ int main(int argc, char *argv[])
     double point_y = 0.0;
     unsigned long k = 0;
     unsigned long etapes = 0;
+    const char *chemin_svg = NULL;
     Objet *objets;
     IndexSpatial index = {0};
     Methode choix = METHODE_NAIVE;
@@ -161,6 +165,12 @@ int main(int argc, char *argv[])
         } else if (strcmp(argv[debut_requete], "simulation") == 0 && argc == debut_requete + 2 &&
                    lire_entier(argv[debut_requete + 1], 1000, &etapes) && etapes > 0) {
             operation = SIMULATION;
+        } else if (strcmp(argv[debut_requete], "svg") == 0 &&
+                   (argc == debut_requete + 2 || argc == debut_requete + 3) &&
+                   argv[debut_requete + 1][0] != '\0' &&
+                   (argc == debut_requete + 2 || lire_entier(argv[debut_requete + 2], 1000, &etapes))) {
+            operation = VISUALISATION;
+            chemin_svg = argv[debut_requete + 1];
         } else {
             afficher_utilisation(argv[0]);
             return EXIT_FAILURE;
@@ -260,7 +270,7 @@ int main(int argc, char *argv[])
         for (size_t i = 0; i < total && i < APERCU_RESULTATS; i++) {
             printf("  Objets %zu et %zu\n", paires[i].id_a, paires[i].id_b);
         }
-    } else if (operation == SIMULATION) {
+    } else if (operation == SIMULATION || operation == VISUALISATION) {
         for (unsigned long etape = 1; etape <= etapes; etape++) {
             deplacer_scene(objets, (size_t)nombre, 1.0);
             if (!construire_index(&index, choix, objets, (size_t)nombre)) {
@@ -269,8 +279,19 @@ int main(int argc, char *argv[])
                 free(objets);
                 return EXIT_FAILURE;
             }
-            printf("Étape %lu : objet 0 en (%.2f, %.2f), collisions = %" PRIu64 "\n",
-                   etape, objets[0].x, objets[0].y, collisions_index(&index, NULL, 0));
+            if (operation == SIMULATION) {
+                printf("Étape %lu : objet 0 en (%.2f, %.2f), collisions = %" PRIu64 "\n",
+                       etape, objets[0].x, objets[0].y, collisions_index(&index, NULL, 0));
+            }
+        }
+        if (operation == VISUALISATION) {
+            if (!exporter_svg(&index, chemin_svg, (uint32_t)graine, repartition, tailles, (size_t)etapes)) {
+                fprintf(stderr, "Export SVG impossible. Utiliser un nouveau nom dans un dossier existant.\n");
+                liberer_index(&index);
+                free(objets);
+                return EXIT_FAILURE;
+            }
+            printf("SVG créé : %s (après %lu pas)\n", chemin_svg, etapes);
         }
     } else {
         printf("\nPour lancer une recherche, voir : %s --help\n", argv[0]);

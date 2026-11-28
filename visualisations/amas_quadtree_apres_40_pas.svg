@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1240" width="1120" height="1240" font-family="sans-serif" data-collisions="268" data-etapes="40">
+<title>Partitionnement spatial : quadtree</title>
+<desc>Les cercles rouges participent à au moins une collision. Les traits gris montrent les partitions de la structure.</desc>
+<rect width="1120" height="1240" fill="#f1f5f9"/>
+<text x="60" y="48" font-size="32" font-weight="bold" fill="#0f172a">Partitionnement spatial</text>
+<text x="60" y="78" font-size="17" fill="#475569">Méthode : quadtree, graine : 42, répartition : amas, rayons : variables</text>
+<text x="60" y="107" font-size="18" fill="#0f172a">400 objets, 268 paires en collision, 247 objets concernés, 40 pas</text>
+<circle cx="67" cy="134" r="6" fill="#2563eb"/><text x="82" y="140" font-size="16">Sans collision</text>
+<circle cx="270" cy="134" r="6" fill="#dc2626"/><text x="285" y="140" font-size="16">En collision</text>
+<path d="M 460 134 h 25" stroke="#94a3b8" stroke-width="2"/><text x="495" y="140" font-size="16">Partitions (si présentes)</text>
+<defs><clipPath id="cadre"><rect width="1000" height="1000"/></clipPath></defs>
+<g id="monde" transform="translate(60 165)">
+<rect width="1000" height="1000" fill="white"/>
+<g id="partitions" fill="none" stroke="#94a3b8" stroke-width="0.8">
+<rect x="0.000000" y="0.000000" width="125.000000" height="125.000000"/>
+<rect x="125.000000" y="0.000000" width="125.000000" height="125.000000"/>
+<rect x="0.000000" y="125.000000" width="125.000000" height="125.000000"/>
+<rect x="125.000000" y="125.000000" width="62.500000" height="62.500000"/>
+<rect x="187.500000" y="125.000000" width="62.500000" height="62.500000"/>
+<rect x="125.000000" y="187.500000" width="62.500000" height="62.500000"/>
+<rect x="187.500000" y="187.500000" width="31.250000" height="31.250000"/>
+<rect x="218.750000" y="187.500000" width="31.250000" height="31.250000"/>
+<rect x="187.500000" y="218.750000" width="31.250000" height="31.250000"/>
+<rect x="218.750000" y="218.750000" width="31.250000" height="31.250000"/>
+<rect x="250.000000" y="0.000000" width="125.000000" height="125.000000"/>
+<rect x="375.000000" y="0.000000" width="125.000000" height="125.000000"/>
+<rect x="250.000000" y="125.000000" width="62.500000" height="62.500000"/>
+<rect x="312.500000" y="125.000000" width="62.500000" height="62.500000"/>
+<rect x="250.000000" y="187.500000" width="62.500000" height="62.500000"/>
+<rect x="312.500000" y="187.500000" width="62.500000" height="62.500000"/>
+<rect x="375.000000" y="125.000000" width="125.000000" height="125.000000"/>
+<rect x="0.000000" y="250.000000" width="125.000000" height="125.000000"/>
+<rect x="125.000000" y="250.000000" width="62.500000" height="62.500000"/>
+<rect x="187.500000" y="250.000000" width="62.500000" height="62.500000"/>
+<rect x="125.000000" y="312.500000" width="62.500000" height="62.500000"/>
+<rect x="187.500000" y="312.500000" width="62.500000" height="62.500000"/>
+<rect x="0.000000" y="375.000000" width="125.000000" height="125.000000"/>
+<rect x="125.000000" y="375.000000" width="125.000000" height="125.000000"/>
+<rect x="250.000000" y="250.000000" width="62.500000" height="62.500000"/>
+<rect x="312.500000" y="250.000000" width="62.500000" height="62.500000"/>
+<rect x="250.000000" y="312.500000" width="62.500000" height="62.500000"/>
+<rect x="312.500000" y="312.500000" width="62.500000" height="62.500000"/>
+<rect x="375.000000" y="250.000000" width="125.000000" height="125.000000"/>
+<rect x="250.000000" y="375.000000" width="125.000000" height="125.000000"/>
+<rect x="375.000000" y="375.000000" width="125.000000" height="125.000000"/>
+<rect x="500.000000" y="0.000000" width="125.000000" height="125.000000"/>
+<rect x="625.000000" y="0.000000" width="125.000000" height="125.000000"/>
+<rect x="500.000000" y="125.000000" width="125.000000" height="125.000000"/>
+<rect x="625.000000" y="125.000000" width="62.500000" height="62.500000"/>
+<rect x="687.500000" y="125.000000" width="62.500000" height="62.500000"/>
+<rect x="625.000000" y="187.500000" width="62.500000" height="62.500000"/>
+<rect x="687.500000" y="187.500000" width="62.500000" height="62.500000"/>
+<rect x="750.000000" y="0.000000" width="125.000000" height="125.000000"/>
+<rect x="875.000000" y="0.000000" width="125.000000" height="125.000000"/>
+<rect x="750.000000" y="125.000000" width="62.500000" height="62.500000"/>
+<rect x="812.500000" y="125.000000" width="62.500000" height="62.500000"/>
+<rect x="750.000000" y="187.500000" width="62.500000" height="62.500000"/>
+<rect x="812.500000" y="187.500000" width="62.500000" height="62.500000"/>
+<rect x="875.000000" y="125.000000" width="125.000000" height="125.000000"/>
+<rect x="500.000000" y="250.000000" width="125.000000" height="125.000000"/>
+<rect x="625.000000" y="250.000000" width="62.500000" height="62.500000"/>
+<rect x="687.500000" y="250.000000" width="31.250000" height="31.250000"/>
+<rect x="718.750000" y="250.000000" width="31.250000" height="31.250000"/>
+<rect x="687.500000" y="281.250000" width="31.250000" height="31.250000"/>
+<rect x="718.750000" y="281.250000" width="31.250000" height="31.250000"/>
+<rect x="625.000000" y="312.500000" width="62.500000" height="62.500000"/>
+<rect x="687.500000" y="312.500000" width="62.500000" height="62.500000"/>
+<rect x="500.000000" y="375.000000" width="125.000000" height="125.000000"/>
+<rect x="625.000000" y="375.000000" width="125.000000" height="125.000000"/>
+<rect x="750.000000" y="250.000000" width="31.250000" height="31.250000"/>
+<rect x="781.250000" y="250.000000" width="31.250000" height="31.250000"/>
+<rect x="750.000000" y="281.250000" width="31.250000" height="31.250000"/>
+<rect x="781.250000" y="281.250000" width="31.250000" height="31.250000"/>
+<rect x="812.500000" y="250.000000" width="62.500000" height="62.500000"/>
+<rect x="750.000000" y="312.500000" width="62.500000" height="62.500000"/>
+<rect x="812.500000" y="312.500000" width="62.500000" height="62.500000"/>
+<rect x="875.000000" y="250.000000" width="125.000000" height="125.000000"/>
+<rect x="750.000000" y="375.000000" width="125.000000" height="125.000000"/>
+<rect x="875.000000" y="375.000000" width="125.000000" height="125.000000"/>
+<rect x="0.000000" y="500.000000" width="125.000000" height="125.000000"/>
+<rect x="125.000000" y="500.000000" width="125.000000" height="125.000000"/>
+<rect x="0.000000" y="625.000000" width="125.000000" height="125.000000"/>
+<rect x="125.000000" y="625.000000" width="62.500000" height="62.500000"/>
+<rect x="187.500000" y="625.000000" width="62.500000" height="62.500000"/>
+<rect x="125.000000" y="687.500000" width="62.500000" height="62.500000"/>
+<rect x="187.500000" y="687.500000" width="62.500000" height="62.500000"/>
+<rect x="250.000000" y="500.000000" width="125.000000" height="125.000000"/>
+<rect x="375.000000" y="500.000000" width="125.000000" height="125.000000"/>
+<rect x="250.000000" y="625.000000" width="62.500000" height="62.500000"/>
+<rect x="312.500000" y="625.000000" width="62.500000" height="62.500000"/>
+<rect x="250.000000" y="687.500000" width="62.500000" height="62.500000"/>
+<rect x="312.500000" y="687.500000" width="62.500000" height="62.500000"/>
+<rect x="375.000000" y="625.000000" width="125.000000" height="125.000000"/>
+<rect x="0.000000" y="750.000000" width="125.000000" height="125.000000"/>
+<rect x="125.000000" y="750.000000" width="62.500000" height="62.500000"/>
+<rect x="187.500000" y="750.000000" width="31.250000" height="31.250000"/>
+<rect x="218.750000" y="750.000000" width="31.250000" height="31.250000"/>
+<rect x="187.500000" y="781.250000" width="31.250000" height="31.250000"/>
+<rect x="218.750000" y="781.250000" width="31.250000" height="31.250000"/>
+<rect x="125.000000" y="812.500000" width="62.500000" height="62.500000"/>
+<rect x="187.500000" y="812.500000" width="62.500000" height="62.500000"/>
+<rect x="0.000000" y="875.000000" width="125.000000" height="125.000000"/>
+<rect x="125.000000" y="875.000000" width="125.000000" height="125.000000"/>
+<rect x="250.000000" y="750.000000" width="31.250000" height="31.250000"/>
+<rect x="281.250000" y="750.000000" width="31.250000" height="31.250000"/>
+<rect x="250.000000" y="781.250000" width="31.250000" height="31.250000"/>
+<rect x="281.250000" y="781.250000" width="31.250000" height="31.250000"/>
+<rect x="312.500000" y="750.000000" width="62.500000" height="62.500000"/>
+<rect x="250.000000" y="812.500000" width="62.500000" height="62.500000"/>
+<rect x="312.500000" y="812.500000" width="62.500000" height="62.500000"/>
+<rect x="375.000000" y="750.000000" width="125.000000" height="125.000000"/>
+<rect x="250.000000" y="875.000000" width="125.000000" height="125.000000"/>
+<rect x="375.000000" y="875.000000" width="125.000000" height="125.000000"/>
+<rect x="500.000000" y="500.000000" width="125.000000" height="125.000000"/>
+<rect x="625.000000" y="500.000000" width="125.000000" height="125.000000"/>
+<rect x="500.000000" y="625.000000" width="125.000000" height="125.000000"/>
+<rect x="625.000000" y="625.000000" width="62.500000" height="62.500000"/>
+<rect x="687.500000" y="625.000000" width="62.500000" height="62.500000"/>
+<rect x="625.000000" y="687.500000" width="62.500000" height="62.500000"/>
+<rect x="687.500000" y="687.500000" width="31.250000" height="31.250000"/>
+<rect x="718.750000" y="687.500000" width="31.250000" height="31.250000"/>
+<rect x="687.500000" y="718.750000" width="31.250000" height="31.250000"/>
+<rect x="718.750000" y="718.750000" width="31.250000" height="31.250000"/>
+<rect x="750.000000" y="500.000000" width="125.000000" height="125.000000"/>
+<rect x="875.000000" y="500.000000" width="125.000000" height="125.000000"/>
+<rect x="750.000000" y="625.000000" width="62.500000" height="62.500000"/>
+<rect x="812.500000" y="625.000000" width="62.500000" height="62.500000"/>
+<rect x="750.000000" y="687.500000" width="31.250000" height="31.250000"/>
+<rect x="781.250000" y="687.500000" width="31.250000" height="31.250000"/>
+<rect x="750.000000" y="718.750000" width="31.250000" height="31.250000"/>
+<rect x="781.250000" y="718.750000" width="31.250000" height="31.250000"/>
+<rect x="812.500000" y="687.500000" width="62.500000" height="62.500000"/>
+<rect x="875.000000" y="625.000000" width="125.000000" height="125.000000"/>
+<rect x="500.000000" y="750.000000" width="125.000000" height="125.000000"/>
+<rect x="625.000000" y="750.000000" width="62.500000" height="62.500000"/>
+<rect x="687.500000" y="750.000000" width="62.500000" height="62.500000"/>
+<rect x="625.000000" y="812.500000" width="62.500000" height="62.500000"/>
+<rect x="687.500000" y="812.500000" width="62.500000" height="62.500000"/>
+<rect x="500.000000" y="875.000000" width="125.000000" height="125.000000"/>
+<rect x="625.000000" y="875.000000" width="125.000000" height="125.000000"/>
+<rect x="750.000000" y="750.000000" width="62.500000" height="62.500000"/>
+<rect x="812.500000" y="750.000000" width="62.500000" height="62.500000"/>
+<rect x="750.000000" y="812.500000" width="62.500000" height="62.500000"/>
+<rect x="812.500000" y="812.500000" width="62.500000" height="62.500000"/>
+<rect x="875.000000" y="750.000000" width="125.000000" height="125.000000"/>
+<rect x="750.000000" y="875.000000" width="125.000000" height="125.000000"/>
+<rect x="875.000000" y="875.000000" width="125.000000" height="125.000000"/>
+</g>
+<g id="objets" clip-path="url(#cadre)">
+<circle data-id="0" data-collision="false" cx="123.233692" cy="245.561871" r="5.280487" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 0, rayon 5.28, sans collision</title></circle>
+<circle data-id="1" data-collision="false" cx="799.266450" cy="252.833485" r="2.333631" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 1, rayon 2.33, sans collision</title></circle>
+<circle data-id="2" data-collision="true" cx="307.768336" cy="793.835354" r="13.091635" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 2, rayon 13.09, en collision</title></circle>
+<circle data-id="3" data-collision="false" cx="745.970831" cy="902.332688" r="3.179752" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 3, rayon 3.18, sans collision</title></circle>
+<circle data-id="4" data-collision="false" cx="147.537998" cy="330.916561" r="9.156609" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 4, rayon 9.16, sans collision</title></circle>
+<circle data-id="5" data-collision="true" cx="675.766348" cy="245.591723" r="12.679513" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 5, rayon 12.68, en collision</title></circle>
+<circle data-id="6" data-collision="true" cx="312.710893" cy="844.938944" r="2.291918" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 6, rayon 2.29, en collision</title></circle>
+<circle data-id="7" data-collision="true" cx="800.949832" cy="824.258323" r="6.949855" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 7, rayon 6.95, en collision</title></circle>
+<circle data-id="8" data-collision="true" cx="190.605630" cy="161.165860" r="14.873737" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 8, rayon 14.87, en collision</title></circle>
+<circle data-id="9" data-collision="false" cx="852.496025" cy="251.049915" r="3.651015" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 9, rayon 3.65, sans collision</title></circle>
+<circle data-id="10" data-collision="false" cx="168.887390" cy="627.251884" r="4.804998" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 10, rayon 4.80, sans collision</title></circle>
+<circle data-id="11" data-collision="true" cx="900.583780" cy="701.711391" r="13.477259" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 11, rayon 13.48, en collision</title></circle>
+<circle data-id="12" data-collision="false" cx="289.660718" cy="112.347492" r="6.376854" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 12, rayon 6.38, sans collision</title></circle>
+<circle data-id="13" data-collision="false" cx="844.756661" cy="205.657582" r="13.979678" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 13, rayon 13.98, sans collision</title></circle>
+<circle data-id="14" data-collision="true" cx="210.811460" cy="690.130148" r="3.541711" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 14, rayon 3.54, en collision</title></circle>
+<circle data-id="15" data-collision="true" cx="704.504071" cy="723.020148" r="11.071718" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 15, rayon 11.07, en collision</title></circle>
+<circle data-id="16" data-collision="false" cx="367.708186" cy="273.696350" r="13.463685" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 16, rayon 13.46, sans collision</title></circle>
+<circle data-id="17" data-collision="true" cx="699.525613" cy="336.013928" r="3.991043" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 17, rayon 3.99, en collision</title></circle>
+<circle data-id="18" data-collision="false" cx="226.693792" cy="668.413263" r="7.537515" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 18, rayon 7.54, sans collision</title></circle>
+<circle data-id="19" data-collision="true" cx="792.730435" cy="791.795596" r="12.734424" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 19, rayon 12.73, en collision</title></circle>
+<circle data-id="20" data-collision="true" cx="314.180721" cy="269.805151" r="5.681239" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 20, rayon 5.68, en collision</title></circle>
+<circle data-id="21" data-collision="false" cx="740.624875" cy="124.807792" r="6.108370" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 21, rayon 6.11, sans collision</title></circle>
+<circle data-id="22" data-collision="true" cx="184.108629" cy="759.838854" r="10.423742" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 22, rayon 10.42, en collision</title></circle>
+<circle data-id="23" data-collision="true" cx="717.655804" cy="751.484705" r="11.109488" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 23, rayon 11.11, en collision</title></circle>
+<circle data-id="24" data-collision="false" cx="404.531061" cy="269.074133" r="7.438180" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 24, rayon 7.44, sans collision</title></circle>
+<circle data-id="25" data-collision="true" cx="795.803594" cy="161.640394" r="9.427654" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 25, rayon 9.43, en collision</title></circle>
+<circle data-id="26" data-collision="false" cx="373.668086" cy="896.558764" r="8.528735" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 26, rayon 8.53, sans collision</title></circle>
+<circle data-id="27" data-collision="true" cx="690.757734" cy="761.368948" r="6.014517" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 27, rayon 6.01, en collision</title></circle>
+<circle data-id="28" data-collision="false" cx="229.394591" cy="356.574831" r="7.973635" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 28, rayon 7.97, sans collision</title></circle>
+<circle data-id="29" data-collision="true" cx="773.859653" cy="244.355906" r="5.942049" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 29, rayon 5.94, en collision</title></circle>
+<circle data-id="30" data-collision="true" cx="306.329282" cy="693.881725" r="11.374490" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 30, rayon 11.37, en collision</title></circle>
+<circle data-id="31" data-collision="true" cx="877.161394" cy="834.633150" r="13.753421" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 31, rayon 13.75, en collision</title></circle>
+<circle data-id="32" data-collision="false" cx="313.947255" cy="179.452909" r="10.073074" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 32, rayon 10.07, sans collision</title></circle>
+<circle data-id="33" data-collision="false" cx="869.925319" cy="146.504828" r="5.243832" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 33, rayon 5.24, sans collision</title></circle>
+<circle data-id="34" data-collision="true" cx="189.959276" cy="749.367601" r="6.584431" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 34, rayon 6.58, en collision</title></circle>
+<circle data-id="35" data-collision="false" cx="601.179120" cy="639.129645" r="9.664565" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 35, rayon 9.66, sans collision</title></circle>
+<circle data-id="36" data-collision="true" cx="338.083776" cy="262.995050" r="5.671891" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 36, rayon 5.67, en collision</title></circle>
+<circle data-id="37" data-collision="true" cx="687.041944" cy="356.565184" r="9.782038" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 37, rayon 9.78, en collision</title></circle>
+<circle data-id="38" data-collision="true" cx="300.782824" cy="795.398182" r="13.467947" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 38, rayon 13.47, en collision</title></circle>
+<circle data-id="39" data-collision="false" cx="615.951522" cy="671.462751" r="5.607408" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 39, rayon 5.61, sans collision</title></circle>
+<circle data-id="40" data-collision="false" cx="358.041195" cy="245.484917" r="7.737296" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 40, rayon 7.74, sans collision</title></circle>
+<circle data-id="41" data-collision="true" cx="772.148739" cy="224.546517" r="11.003872" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 41, rayon 11.00, en collision</title></circle>
+<circle data-id="42" data-collision="true" cx="335.337945" cy="778.349555" r="11.797303" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 42, rayon 11.80, en collision</title></circle>
+<circle data-id="43" data-collision="true" cx="840.315165" cy="685.018557" r="12.340735" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 43, rayon 12.34, en collision</title></circle>
+<circle data-id="44" data-collision="false" cx="80.092714" cy="289.973171" r="11.069160" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 44, rayon 11.07, sans collision</title></circle>
+<circle data-id="45" data-collision="false" cx="754.610605" cy="361.601717" r="4.958044" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 45, rayon 4.96, sans collision</title></circle>
+<circle data-id="46" data-collision="false" cx="318.564301" cy="707.491023" r="3.542570" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 46, rayon 3.54, sans collision</title></circle>
+<circle data-id="47" data-collision="false" cx="856.021807" cy="782.565017" r="3.995617" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 47, rayon 4.00, sans collision</title></circle>
+<circle data-id="48" data-collision="false" cx="366.936860" cy="381.086553" r="4.910430" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 48, rayon 4.91, sans collision</title></circle>
+<circle data-id="49" data-collision="false" cx="805.410026" cy="348.271640" r="3.188144" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 49, rayon 3.19, sans collision</title></circle>
+<circle data-id="50" data-collision="true" cx="293.649385" cy="846.735599" r="13.580179" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 50, rayon 13.58, en collision</title></circle>
+<circle data-id="51" data-collision="true" cx="708.434195" cy="714.047359" r="5.096228" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 51, rayon 5.10, en collision</title></circle>
+<circle data-id="52" data-collision="true" cx="207.406954" cy="265.001030" r="7.507730" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 52, rayon 7.51, en collision</title></circle>
+<circle data-id="53" data-collision="true" cx="745.128029" cy="296.987555" r="4.994171" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 53, rayon 4.99, en collision</title></circle>
+<circle data-id="54" data-collision="false" cx="229.257528" cy="632.367051" r="7.640735" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 54, rayon 7.64, sans collision</title></circle>
+<circle data-id="55" data-collision="true" cx="803.823436" cy="690.203816" r="7.831632" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 55, rayon 7.83, en collision</title></circle>
+<circle data-id="56" data-collision="false" cx="270.125901" cy="360.703999" r="5.012797" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 56, rayon 5.01, sans collision</title></circle>
+<circle data-id="57" data-collision="true" cx="778.839200" cy="264.456396" r="4.390364" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 57, rayon 4.39, en collision</title></circle>
+<circle data-id="58" data-collision="false" cx="149.766717" cy="869.868520" r="8.011719" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 58, rayon 8.01, sans collision</title></circle>
+<circle data-id="59" data-collision="false" cx="826.392915" cy="632.626649" r="2.531672" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 59, rayon 2.53, sans collision</title></circle>
+<circle data-id="60" data-collision="false" cx="251.731284" cy="340.670561" r="5.365349" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 60, rayon 5.37, sans collision</title></circle>
+<circle data-id="61" data-collision="true" cx="646.045770" cy="279.553829" r="4.337434" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 61, rayon 4.34, en collision</title></circle>
+<circle data-id="62" data-collision="true" cx="304.138218" cy="772.977696" r="14.760689" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 62, rayon 14.76, en collision</title></circle>
+<circle data-id="63" data-collision="true" cx="688.153789" cy="830.893507" r="4.550093" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 63, rayon 4.55, en collision</title></circle>
+<circle data-id="64" data-collision="false" cx="240.295775" cy="289.078849" r="5.048032" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 64, rayon 5.05, sans collision</title></circle>
+<circle data-id="65" data-collision="true" cx="863.775754" cy="362.350130" r="14.077351" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 65, rayon 14.08, en collision</title></circle>
+<circle data-id="66" data-collision="true" cx="199.044023" cy="738.093550" r="6.494621" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 66, rayon 6.49, en collision</title></circle>
+<circle data-id="67" data-collision="false" cx="814.777034" cy="867.394077" r="3.008006" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 67, rayon 3.01, sans collision</title></circle>
+<circle data-id="68" data-collision="true" cx="244.567856" cy="155.689422" r="7.854056" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 68, rayon 7.85, en collision</title></circle>
+<circle data-id="69" data-collision="false" cx="630.970166" cy="119.893877" r="8.648778" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 69, rayon 8.65, sans collision</title></circle>
+<circle data-id="70" data-collision="true" cx="211.877101" cy="797.159644" r="11.921004" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 70, rayon 11.92, en collision</title></circle>
+<circle data-id="71" data-collision="false" cx="720.547060" cy="840.477063" r="7.100838" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 71, rayon 7.10, sans collision</title></circle>
+<circle data-id="72" data-collision="true" cx="249.657859" cy="153.513728" r="4.058158" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 72, rayon 4.06, en collision</title></circle>
+<circle data-id="73" data-collision="true" cx="812.284279" cy="314.378454" r="14.911303" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 73, rayon 14.91, en collision</title></circle>
+<circle data-id="74" data-collision="true" cx="269.269466" cy="742.148985" r="12.726319" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 74, rayon 12.73, en collision</title></circle>
+<circle data-id="75" data-collision="true" cx="835.541888" cy="686.542467" r="4.921877" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 75, rayon 4.92, en collision</title></circle>
+<circle data-id="76" data-collision="false" cx="369.794310" cy="318.396617" r="3.631505" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 76, rayon 3.63, sans collision</title></circle>
+<circle data-id="77" data-collision="true" cx="669.427966" cy="289.316368" r="10.656589" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 77, rayon 10.66, en collision</title></circle>
+<circle data-id="78" data-collision="true" cx="286.743052" cy="804.275459" r="13.537529" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 78, rayon 13.54, en collision</title></circle>
+<circle data-id="79" data-collision="false" cx="718.164886" cy="611.704192" r="4.005546" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 79, rayon 4.01, sans collision</title></circle>
+<circle data-id="80" data-collision="true" cx="278.775587" cy="218.637926" r="12.391169" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 80, rayon 12.39, en collision</title></circle>
+<circle data-id="81" data-collision="true" cx="818.170087" cy="269.346377" r="2.634552" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 81, rayon 2.63, en collision</title></circle>
+<circle data-id="82" data-collision="true" cx="395.118413" cy="661.056813" r="6.982192" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 82, rayon 6.98, en collision</title></circle>
+<circle data-id="83" data-collision="true" cx="676.153070" cy="773.647947" r="14.043529" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 83, rayon 14.04, en collision</title></circle>
+<circle data-id="84" data-collision="true" cx="188.741898" cy="212.778124" r="12.224798" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 84, rayon 12.22, en collision</title></circle>
+<circle data-id="85" data-collision="true" cx="819.131953" cy="319.298430" r="2.572715" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 85, rayon 2.57, en collision</title></circle>
+<circle data-id="86" data-collision="false" cx="309.306216" cy="674.354209" r="7.112845" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 86, rayon 7.11, sans collision</title></circle>
+<circle data-id="87" data-collision="false" cx="909.186969" cy="684.309470" r="4.476872" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 87, rayon 4.48, sans collision</title></circle>
+<circle data-id="88" data-collision="false" cx="217.892563" cy="103.673015" r="9.781106" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 88, rayon 9.78, sans collision</title></circle>
+<circle data-id="89" data-collision="true" cx="780.494840" cy="238.141425" r="13.516839" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 89, rayon 13.52, en collision</title></circle>
+<circle data-id="90" data-collision="false" cx="205.106566" cy="752.513337" r="2.711261" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 90, rayon 2.71, sans collision</title></circle>
+<circle data-id="91" data-collision="true" cx="736.227049" cy="693.998067" r="2.917190" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 91, rayon 2.92, en collision</title></circle>
+<circle data-id="92" data-collision="false" cx="197.773612" cy="406.982516" r="13.266811" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 92, rayon 13.27, sans collision</title></circle>
+<circle data-id="93" data-collision="true" cx="640.746572" cy="273.438772" r="12.070979" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 93, rayon 12.07, en collision</title></circle>
+<circle data-id="94" data-collision="true" cx="239.641132" cy="759.732091" r="10.238217" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 94, rayon 10.24, en collision</title></circle>
+<circle data-id="95" data-collision="false" cx="800.701703" cy="767.590456" r="9.600092" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 95, rayon 9.60, sans collision</title></circle>
+<circle data-id="96" data-collision="false" cx="340.760696" cy="342.198479" r="8.240637" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 96, rayon 8.24, sans collision</title></circle>
+<circle data-id="97" data-collision="true" cx="849.592170" cy="351.936772" r="6.365072" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 97, rayon 6.37, en collision</title></circle>
+<circle data-id="98" data-collision="true" cx="221.043085" cy="765.779805" r="6.444396" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 98, rayon 6.44, en collision</title></circle>
+<circle data-id="99" data-collision="true" cx="796.671800" cy="733.419930" r="4.323967" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 99, rayon 4.32, en collision</title></circle>
+<circle data-id="100" data-collision="false" cx="238.362307" cy="344.336592" r="6.545022" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 100, rayon 6.55, sans collision</title></circle>
+<circle data-id="101" data-collision="true" cx="775.153552" cy="171.910810" r="5.828194" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 101, rayon 5.83, en collision</title></circle>
+<circle data-id="102" data-collision="true" cx="223.029858" cy="879.193055" r="4.908047" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 102, rayon 4.91, en collision</title></circle>
+<circle data-id="103" data-collision="true" cx="789.096800" cy="715.485827" r="13.577241" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 103, rayon 13.58, en collision</title></circle>
+<circle data-id="104" data-collision="true" cx="270.968318" cy="264.417334" r="11.766132" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 104, rayon 11.77, en collision</title></circle>
+<circle data-id="105" data-collision="false" cx="815.583309" cy="112.894358" r="2.095598" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 105, rayon 2.10, sans collision</title></circle>
+<circle data-id="106" data-collision="true" cx="389.983708" cy="657.073027" r="11.015020" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 106, rayon 11.02, en collision</title></circle>
+<circle data-id="107" data-collision="true" cx="731.327427" cy="669.608316" r="13.807236" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 107, rayon 13.81, en collision</title></circle>
+<circle data-id="108" data-collision="true" cx="119.668826" cy="316.860996" r="7.862837" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 108, rayon 7.86, en collision</title></circle>
+<circle data-id="109" data-collision="false" cx="803.217533" cy="408.415792" r="11.627679" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 109, rayon 11.63, sans collision</title></circle>
+<circle data-id="110" data-collision="false" cx="348.165098" cy="814.609432" r="9.146826" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 110, rayon 9.15, sans collision</title></circle>
+<circle data-id="111" data-collision="false" cx="632.949910" cy="794.153495" r="9.033756" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 111, rayon 9.03, sans collision</title></circle>
+<circle data-id="112" data-collision="false" cx="240.768313" cy="321.921760" r="2.855242" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 112, rayon 2.86, sans collision</title></circle>
+<circle data-id="113" data-collision="true" cx="739.392711" cy="317.368020" r="12.868963" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 113, rayon 12.87, en collision</title></circle>
+<circle data-id="114" data-collision="true" cx="248.683884" cy="807.456007" r="9.092309" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 114, rayon 9.09, en collision</title></circle>
+<circle data-id="115" data-collision="true" cx="801.106785" cy="795.953803" r="13.260529" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 115, rayon 13.26, en collision</title></circle>
+<circle data-id="116" data-collision="true" cx="253.620124" cy="281.285847" r="6.713423" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 116, rayon 6.71, en collision</title></circle>
+<circle data-id="117" data-collision="false" cx="708.051687" cy="279.635924" r="4.025275" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 117, rayon 4.03, sans collision</title></circle>
+<circle data-id="118" data-collision="false" cx="117.853325" cy="710.082555" r="12.948592" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 118, rayon 12.95, sans collision</title></circle>
+<circle data-id="119" data-collision="true" cx="748.419253" cy="802.048737" r="9.387617" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 119, rayon 9.39, en collision</title></circle>
+<circle data-id="120" data-collision="true" cx="202.406242" cy="334.958720" r="7.836980" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 120, rayon 7.84, en collision</title></circle>
+<circle data-id="121" data-collision="true" cx="706.263677" cy="331.606613" r="7.787183" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 121, rayon 7.79, en collision</title></circle>
+<circle data-id="122" data-collision="true" cx="200.551892" cy="703.228566" r="14.026896" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 122, rayon 14.03, en collision</title></circle>
+<circle data-id="123" data-collision="false" cx="650.636111" cy="677.870896" r="11.577931" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 123, rayon 11.58, sans collision</title></circle>
+<circle data-id="124" data-collision="true" cx="182.487396" cy="277.566359" r="2.766033" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 124, rayon 2.77, en collision</title></circle>
+<circle data-id="125" data-collision="false" cx="779.783351" cy="307.187492" r="8.577863" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 125, rayon 8.58, sans collision</title></circle>
+<circle data-id="126" data-collision="true" cx="272.217905" cy="893.583387" r="12.528875" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 126, rayon 12.53, en collision</title></circle>
+<circle data-id="127" data-collision="true" cx="687.134238" cy="762.502318" r="10.280982" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 127, rayon 10.28, en collision</title></circle>
+<circle data-id="128" data-collision="true" cx="231.948464" cy="222.195588" r="7.014295" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 128, rayon 7.01, en collision</title></circle>
+<circle data-id="129" data-collision="true" cx="701.773981" cy="359.957137" r="6.153504" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 129, rayon 6.15, en collision</title></circle>
+<circle data-id="130" data-collision="true" cx="225.101968" cy="758.817964" r="10.009075" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 130, rayon 10.01, en collision</title></circle>
+<circle data-id="131" data-collision="true" cx="807.395645" cy="801.626150" r="11.366964" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 131, rayon 11.37, en collision</title></circle>
+<circle data-id="132" data-collision="false" cx="278.964200" cy="329.898472" r="4.164833" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 132, rayon 4.16, sans collision</title></circle>
+<circle data-id="133" data-collision="false" cx="882.819643" cy="112.073991" r="8.634373" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 133, rayon 8.63, sans collision</title></circle>
+<circle data-id="134" data-collision="true" cx="204.402227" cy="801.093143" r="12.889159" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 134, rayon 12.89, en collision</title></circle>
+<circle data-id="135" data-collision="false" cx="596.586091" cy="668.798615" r="7.074335" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 135, rayon 7.07, sans collision</title></circle>
+<circle data-id="136" data-collision="true" cx="265.610266" cy="292.985773" r="14.619154" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 136, rayon 14.62, en collision</title></circle>
+<circle data-id="137" data-collision="true" cx="690.351494" cy="265.567863" r="12.294672" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 137, rayon 12.29, en collision</title></circle>
+<circle data-id="138" data-collision="true" cx="339.907431" cy="762.169530" r="13.539505" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 138, rayon 13.54, en collision</title></circle>
+<circle data-id="139" data-collision="true" cx="683.360256" cy="795.666299" r="5.723982" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 139, rayon 5.72, en collision</title></circle>
+<circle data-id="140" data-collision="false" cx="98.744582" cy="350.234470" r="13.640233" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 140, rayon 13.64, sans collision</title></circle>
+<circle data-id="141" data-collision="false" cx="805.613095" cy="81.639247" r="5.689308" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 141, rayon 5.69, sans collision</title></circle>
+<circle data-id="142" data-collision="true" cx="248.772820" cy="843.243920" r="11.693827" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 142, rayon 11.69, en collision</title></circle>
+<circle data-id="143" data-collision="false" cx="783.018481" cy="641.753746" r="3.403123" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 143, rayon 3.40, sans collision</title></circle>
+<circle data-id="144" data-collision="true" cx="288.583985" cy="222.134343" r="3.580116" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 144, rayon 3.58, en collision</title></circle>
+<circle data-id="145" data-collision="true" cx="816.289812" cy="263.591453" r="12.945699" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 145, rayon 12.95, en collision</title></circle>
+<circle data-id="146" data-collision="false" cx="175.053807" cy="782.637283" r="12.212410" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 146, rayon 12.21, sans collision</title></circle>
+<circle data-id="147" data-collision="true" cx="799.140067" cy="824.446373" r="5.072059" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 147, rayon 5.07, en collision</title></circle>
+<circle data-id="148" data-collision="false" cx="425.601201" cy="324.298612" r="2.432713" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 148, rayon 2.43, sans collision</title></circle>
+<circle data-id="149" data-collision="true" cx="692.927270" cy="189.020544" r="12.298752" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 149, rayon 12.30, en collision</title></circle>
+<circle data-id="150" data-collision="false" cx="281.622487" cy="694.459316" r="3.459621" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 150, rayon 3.46, sans collision</title></circle>
+<circle data-id="151" data-collision="true" cx="656.818140" cy="779.793689" r="10.796897" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 151, rayon 10.80, en collision</title></circle>
+<circle data-id="152" data-collision="false" cx="336.367133" cy="107.163652" r="13.102415" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 152, rayon 13.10, sans collision</title></circle>
+<circle data-id="153" data-collision="true" cx="687.263875" cy="286.888093" r="11.197123" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 153, rayon 11.20, en collision</title></circle>
+<circle data-id="154" data-collision="true" cx="140.091952" cy="821.374558" r="14.811286" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 154, rayon 14.81, en collision</title></circle>
+<circle data-id="155" data-collision="false" cx="630.621078" cy="714.757831" r="3.061382" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 155, rayon 3.06, sans collision</title></circle>
+<circle data-id="156" data-collision="true" cx="408.963455" cy="220.102755" r="2.029153" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 156, rayon 2.03, en collision</title></circle>
+<circle data-id="157" data-collision="true" cx="640.602394" cy="245.101747" r="3.558891" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 157, rayon 3.56, en collision</title></circle>
+<circle data-id="158" data-collision="false" cx="354.373422" cy="684.595060" r="4.057590" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 158, rayon 4.06, sans collision</title></circle>
+<circle data-id="159" data-collision="true" cx="740.405495" cy="741.532412" r="13.360951" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 159, rayon 13.36, en collision</title></circle>
+<circle data-id="160" data-collision="true" cx="268.590525" cy="208.078966" r="10.060533" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 160, rayon 10.06, en collision</title></circle>
+<circle data-id="161" data-collision="false" cx="740.345600" cy="184.228609" r="6.004779" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 161, rayon 6.00, sans collision</title></circle>
+<circle data-id="162" data-collision="true" cx="263.491182" cy="764.224632" r="4.717100" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 162, rayon 4.72, en collision</title></circle>
+<circle data-id="163" data-collision="true" cx="718.105796" cy="694.556682" r="11.532140" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 163, rayon 11.53, en collision</title></circle>
+<circle data-id="164" data-collision="false" cx="393.995605" cy="338.961977" r="14.711659" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 164, rayon 14.71, sans collision</title></circle>
+<circle data-id="165" data-collision="true" cx="732.820978" cy="262.966428" r="9.147028" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 165, rayon 9.15, en collision</title></circle>
+<circle data-id="166" data-collision="true" cx="199.280340" cy="733.079634" r="4.527548" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 166, rayon 4.53, en collision</title></circle>
+<circle data-id="167" data-collision="true" cx="698.625287" cy="740.849998" r="14.520466" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 167, rayon 14.52, en collision</title></circle>
+<circle data-id="168" data-collision="true" cx="195.346399" cy="209.634083" r="11.203282" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 168, rayon 11.20, en collision</title></circle>
+<circle data-id="169" data-collision="true" cx="730.519497" cy="350.997601" r="8.262066" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 169, rayon 8.26, en collision</title></circle>
+<circle data-id="170" data-collision="false" cx="144.592393" cy="637.111348" r="4.628997" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 170, rayon 4.63, sans collision</title></circle>
+<circle data-id="171" data-collision="false" cx="797.953854" cy="904.291611" r="8.539915" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 171, rayon 8.54, sans collision</title></circle>
+<circle data-id="172" data-collision="false" cx="244.174899" cy="309.010204" r="2.918892" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 172, rayon 2.92, sans collision</title></circle>
+<circle data-id="173" data-collision="true" cx="801.873441" cy="294.850992" r="7.925094" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 173, rayon 7.93, en collision</title></circle>
+<circle data-id="174" data-collision="true" cx="247.633602" cy="665.554899" r="10.205020" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 174, rayon 10.21, en collision</title></circle>
+<circle data-id="175" data-collision="true" cx="711.637199" cy="754.470764" r="9.827149" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 175, rayon 9.83, en collision</title></circle>
+<circle data-id="176" data-collision="true" cx="276.016546" cy="206.096963" r="11.171381" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 176, rayon 11.17, en collision</title></circle>
+<circle data-id="177" data-collision="false" cx="901.698303" cy="312.396559" r="2.434704" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 177, rayon 2.43, sans collision</title></circle>
+<circle data-id="178" data-collision="true" cx="258.061188" cy="683.929742" r="5.597501" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 178, rayon 5.60, en collision</title></circle>
+<circle data-id="179" data-collision="true" cx="716.722642" cy="720.732103" r="7.443572" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 179, rayon 7.44, en collision</title></circle>
+<circle data-id="180" data-collision="false" cx="316.369701" cy="321.215836" r="9.419899" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 180, rayon 9.42, sans collision</title></circle>
+<circle data-id="181" data-collision="false" cx="630.423740" cy="301.597799" r="2.105669" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 181, rayon 2.11, sans collision</title></circle>
+<circle data-id="182" data-collision="true" cx="200.462335" cy="793.016719" r="9.160703" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 182, rayon 9.16, en collision</title></circle>
+<circle data-id="183" data-collision="true" cx="670.306482" cy="782.041395" r="2.828371" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 183, rayon 2.83, en collision</title></circle>
+<circle data-id="184" data-collision="true" cx="250.600432" cy="288.515351" r="2.327533" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 184, rayon 2.33, en collision</title></circle>
+<circle data-id="185" data-collision="true" cx="760.238599" cy="339.146997" r="9.758011" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 185, rayon 9.76, en collision</title></circle>
+<circle data-id="186" data-collision="false" cx="290.841004" cy="586.936664" r="7.370217" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 186, rayon 7.37, sans collision</title></circle>
+<circle data-id="187" data-collision="true" cx="727.807926" cy="693.296569" r="13.055652" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 187, rayon 13.06, en collision</title></circle>
+<circle data-id="188" data-collision="false" cx="128.417610" cy="207.897368" r="5.300433" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 188, rayon 5.30, sans collision</title></circle>
+<circle data-id="189" data-collision="true" cx="796.274991" cy="214.608295" r="10.980496" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 189, rayon 10.98, en collision</title></circle>
+<circle data-id="190" data-collision="true" cx="271.737564" cy="673.455588" r="12.952415" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 190, rayon 12.95, en collision</title></circle>
+<circle data-id="191" data-collision="true" cx="754.094576" cy="838.709060" r="11.998813" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 191, rayon 12.00, en collision</title></circle>
+<circle data-id="192" data-collision="true" cx="143.543323" cy="214.482402" r="8.399004" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 192, rayon 8.40, en collision</title></circle>
+<circle data-id="193" data-collision="false" cx="850.956441" cy="295.693570" r="5.996658" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 193, rayon 6.00, sans collision</title></circle>
+<circle data-id="194" data-collision="true" cx="311.606233" cy="789.641408" r="14.050038" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 194, rayon 14.05, en collision</title></circle>
+<circle data-id="195" data-collision="true" cx="850.584478" cy="692.880471" r="7.855260" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 195, rayon 7.86, en collision</title></circle>
+<circle data-id="196" data-collision="false" cx="399.203592" cy="123.739021" r="11.761793" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 196, rayon 11.76, sans collision</title></circle>
+<circle data-id="197" data-collision="true" cx="679.635094" cy="230.296128" r="10.211495" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 197, rayon 10.21, en collision</title></circle>
+<circle data-id="198" data-collision="true" cx="264.075331" cy="815.997254" r="13.689547" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 198, rayon 13.69, en collision</title></circle>
+<circle data-id="199" data-collision="false" cx="791.449738" cy="880.199545" r="3.734604" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 199, rayon 3.73, sans collision</title></circle>
+<circle data-id="200" data-collision="true" cx="220.064412" cy="160.402305" r="14.932702" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 200, rayon 14.93, en collision</title></circle>
+<circle data-id="201" data-collision="false" cx="695.642983" cy="160.907205" r="5.766943" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 201, rayon 5.77, sans collision</title></circle>
+<circle data-id="202" data-collision="true" cx="252.715350" cy="682.196332" r="11.065845" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 202, rayon 11.07, en collision</title></circle>
+<circle data-id="203" data-collision="true" cx="692.046697" cy="713.184448" r="7.263456" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 203, rayon 7.26, en collision</title></circle>
+<circle data-id="204" data-collision="true" cx="181.238098" cy="269.306362" r="14.732141" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 204, rayon 14.73, en collision</title></circle>
+<circle data-id="205" data-collision="true" cx="712.882361" cy="177.040282" r="11.684280" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 205, rayon 11.68, en collision</title></circle>
+<circle data-id="206" data-collision="true" cx="276.939825" cy="767.543344" r="13.410020" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 206, rayon 13.41, en collision</title></circle>
+<circle data-id="207" data-collision="true" cx="802.697668" cy="740.395371" r="11.409957" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 207, rayon 11.41, en collision</title></circle>
+<circle data-id="208" data-collision="true" cx="234.984942" cy="196.255911" r="4.562753" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 208, rayon 4.56, en collision</title></circle>
+<circle data-id="209" data-collision="true" cx="774.080099" cy="221.288221" r="14.421552" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 209, rayon 14.42, en collision</title></circle>
+<circle data-id="210" data-collision="true" cx="224.664036" cy="769.287486" r="14.455710" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 210, rayon 14.46, en collision</title></circle>
+<circle data-id="211" data-collision="false" cx="650.949238" cy="884.542437" r="14.981147" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 211, rayon 14.98, sans collision</title></circle>
+<circle data-id="212" data-collision="true" cx="205.735193" cy="177.061930" r="10.290336" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 212, rayon 10.29, en collision</title></circle>
+<circle data-id="213" data-collision="false" cx="632.831138" cy="314.638197" r="10.924176" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 213, rayon 10.92, sans collision</title></circle>
+<circle data-id="214" data-collision="true" cx="287.346502" cy="741.911989" r="8.769734" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 214, rayon 8.77, en collision</title></circle>
+<circle data-id="215" data-collision="true" cx="765.432130" cy="881.413925" r="11.496320" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 215, rayon 11.50, en collision</title></circle>
+<circle data-id="216" data-collision="false" cx="374.056333" cy="202.866356" r="6.090582" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 216, rayon 6.09, sans collision</title></circle>
+<circle data-id="217" data-collision="false" cx="667.556012" cy="216.669459" r="3.496825" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 217, rayon 3.50, sans collision</title></circle>
+<circle data-id="218" data-collision="true" cx="303.038306" cy="740.525238" r="10.462600" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 218, rayon 10.46, en collision</title></circle>
+<circle data-id="219" data-collision="false" cx="784.447632" cy="820.249804" r="8.389477" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 219, rayon 8.39, sans collision</title></circle>
+<circle data-id="220" data-collision="false" cx="280.190682" cy="159.880862" r="11.902262" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 220, rayon 11.90, sans collision</title></circle>
+<circle data-id="221" data-collision="false" cx="895.497431" cy="86.258893" r="10.074731" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 221, rayon 10.07, sans collision</title></circle>
+<circle data-id="222" data-collision="false" cx="323.065215" cy="871.478446" r="9.044525" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 222, rayon 9.04, sans collision</title></circle>
+<circle data-id="223" data-collision="true" cx="762.405582" cy="796.185581" r="11.744007" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 223, rayon 11.74, en collision</title></circle>
+<circle data-id="224" data-collision="false" cx="167.788304" cy="351.664684" r="14.377487" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 224, rayon 14.38, sans collision</title></circle>
+<circle data-id="225" data-collision="true" cx="724.880920" cy="318.419403" r="13.722524" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 225, rayon 13.72, en collision</title></circle>
+<circle data-id="226" data-collision="false" cx="227.967629" cy="843.334895" r="6.442582" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 226, rayon 6.44, sans collision</title></circle>
+<circle data-id="227" data-collision="false" cx="617.238918" cy="735.391462" r="6.012717" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 227, rayon 6.01, sans collision</title></circle>
+<circle data-id="228" data-collision="false" cx="218.460232" cy="122.066519" r="6.469654" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 228, rayon 6.47, sans collision</title></circle>
+<circle data-id="229" data-collision="true" cx="773.364532" cy="182.896100" r="12.438736" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 229, rayon 12.44, en collision</title></circle>
+<circle data-id="230" data-collision="true" cx="268.323333" cy="801.315731" r="9.444614" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 230, rayon 9.44, en collision</title></circle>
+<circle data-id="231" data-collision="true" cx="711.919796" cy="663.531826" r="13.426342" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 231, rayon 13.43, en collision</title></circle>
+<circle data-id="232" data-collision="false" cx="377.777001" cy="226.955477" r="2.049723" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 232, rayon 2.05, sans collision</title></circle>
+<circle data-id="233" data-collision="true" cx="770.902615" cy="180.145307" r="8.594095" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 233, rayon 8.59, en collision</title></circle>
+<circle data-id="234" data-collision="true" cx="136.078060" cy="798.347332" r="11.085522" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 234, rayon 11.09, en collision</title></circle>
+<circle data-id="235" data-collision="true" cx="813.202261" cy="618.170005" r="9.043655" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 235, rayon 9.04, en collision</title></circle>
+<circle data-id="236" data-collision="false" cx="303.337497" cy="212.866108" r="2.191428" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 236, rayon 2.19, sans collision</title></circle>
+<circle data-id="237" data-collision="true" cx="695.148643" cy="240.321378" r="14.581735" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 237, rayon 14.58, en collision</title></circle>
+<circle data-id="238" data-collision="true" cx="262.008874" cy="665.835234" r="10.741565" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 238, rayon 10.74, en collision</title></circle>
+<circle data-id="239" data-collision="false" cx="720.716487" cy="775.743386" r="3.646301" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 239, rayon 3.65, sans collision</title></circle>
+<circle data-id="240" data-collision="true" cx="135.533119" cy="350.682476" r="10.016073" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 240, rayon 10.02, en collision</title></circle>
+<circle data-id="241" data-collision="true" cx="697.522113" cy="260.896321" r="11.507438" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 241, rayon 11.51, en collision</title></circle>
+<circle data-id="242" data-collision="true" cx="244.945358" cy="737.289616" r="8.948292" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 242, rayon 8.95, en collision</title></circle>
+<circle data-id="243" data-collision="true" cx="789.539580" cy="733.733822" r="11.931489" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 243, rayon 11.93, en collision</title></circle>
+<circle data-id="244" data-collision="true" cx="201.632248" cy="322.486309" r="12.237507" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 244, rayon 12.24, en collision</title></circle>
+<circle data-id="245" data-collision="true" cx="828.064501" cy="288.537244" r="8.998048" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 245, rayon 9.00, en collision</title></circle>
+<circle data-id="246" data-collision="false" cx="168.373622" cy="647.927353" r="7.207734" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 246, rayon 7.21, sans collision</title></circle>
+<circle data-id="247" data-collision="true" cx="739.367936" cy="738.658350" r="3.705653" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 247, rayon 3.71, en collision</title></circle>
+<circle data-id="248" data-collision="false" cx="253.810033" cy="389.694205" r="4.797933" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 248, rayon 4.80, sans collision</title></circle>
+<circle data-id="249" data-collision="true" cx="737.209279" cy="220.866611" r="6.456168" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 249, rayon 6.46, en collision</title></circle>
+<circle data-id="250" data-collision="true" cx="250.048115" cy="723.375628" r="7.300471" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 250, rayon 7.30, en collision</title></circle>
+<circle data-id="251" data-collision="false" cx="633.416173" cy="860.505231" r="4.032217" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 251, rayon 4.03, sans collision</title></circle>
+<circle data-id="252" data-collision="true" cx="171.748490" cy="300.608901" r="13.235152" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 252, rayon 13.24, en collision</title></circle>
+<circle data-id="253" data-collision="false" cx="862.591003" cy="313.730300" r="10.339279" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 253, rayon 10.34, sans collision</title></circle>
+<circle data-id="254" data-collision="false" cx="320.236257" cy="720.602112" r="7.868222" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 254, rayon 7.87, sans collision</title></circle>
+<circle data-id="255" data-collision="true" cx="880.167615" cy="844.240295" r="4.536595" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 255, rayon 4.54, en collision</title></circle>
+<circle data-id="256" data-collision="true" cx="150.431913" cy="245.509603" r="9.671885" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 256, rayon 9.67, en collision</title></circle>
+<circle data-id="257" data-collision="false" cx="819.018449" cy="189.598490" r="5.291385" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 257, rayon 5.29, sans collision</title></circle>
+<circle data-id="258" data-collision="true" cx="274.220879" cy="774.196694" r="12.282549" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 258, rayon 12.28, en collision</title></circle>
+<circle data-id="259" data-collision="false" cx="641.101344" cy="819.008602" r="14.321526" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 259, rayon 14.32, sans collision</title></circle>
+<circle data-id="260" data-collision="false" cx="163.762594" cy="177.406384" r="8.567787" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 260, rayon 8.57, sans collision</title></circle>
+<circle data-id="261" data-collision="true" cx="799.736830" cy="292.724351" r="14.205338" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 261, rayon 14.21, en collision</title></circle>
+<circle data-id="262" data-collision="true" cx="294.685479" cy="731.129790" r="13.065333" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 262, rayon 13.07, en collision</title></circle>
+<circle data-id="263" data-collision="true" cx="837.520813" cy="815.656412" r="10.195901" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 263, rayon 10.20, en collision</title></circle>
+<circle data-id="264" data-collision="true" cx="184.621860" cy="226.583639" r="2.624779" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 264, rayon 2.62, en collision</title></circle>
+<circle data-id="265" data-collision="true" cx="767.104058" cy="186.685542" r="8.543936" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 265, rayon 8.54, en collision</title></circle>
+<circle data-id="266" data-collision="true" cx="249.607283" cy="787.112201" r="12.376628" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 266, rayon 12.38, en collision</title></circle>
+<circle data-id="267" data-collision="false" cx="719.609023" cy="893.198477" r="4.170183" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 267, rayon 4.17, sans collision</title></circle>
+<circle data-id="268" data-collision="true" cx="332.001419" cy="267.057606" r="14.486330" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 268, rayon 14.49, en collision</title></circle>
+<circle data-id="269" data-collision="false" cx="700.806077" cy="379.933535" r="5.497952" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 269, rayon 5.50, sans collision</title></circle>
+<circle data-id="270" data-collision="true" cx="281.283130" cy="787.681544" r="11.335521" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 270, rayon 11.34, en collision</title></circle>
+<circle data-id="271" data-collision="false" cx="650.835259" cy="724.855630" r="7.421556" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 271, rayon 7.42, sans collision</title></circle>
+<circle data-id="272" data-collision="true" cx="205.830022" cy="263.072945" r="10.121306" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 272, rayon 10.12, en collision</title></circle>
+<circle data-id="273" data-collision="false" cx="701.736261" cy="214.975741" r="2.809183" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 273, rayon 2.81, sans collision</title></circle>
+<circle data-id="274" data-collision="true" cx="252.113163" cy="767.140234" r="8.189629" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 274, rayon 8.19, en collision</title></circle>
+<circle data-id="275" data-collision="true" cx="770.838395" cy="744.287702" r="11.181927" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 275, rayon 11.18, en collision</title></circle>
+<circle data-id="276" data-collision="true" cx="120.120436" cy="313.763388" r="8.033018" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 276, rayon 8.03, en collision</title></circle>
+<circle data-id="277" data-collision="true" cx="799.663869" cy="286.815450" r="3.336683" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 277, rayon 3.34, en collision</title></circle>
+<circle data-id="278" data-collision="true" cx="242.767326" cy="788.470038" r="9.598848" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 278, rayon 9.60, en collision</title></circle>
+<circle data-id="279" data-collision="true" cx="689.911751" cy="722.646740" r="4.251900" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 279, rayon 4.25, en collision</title></circle>
+<circle data-id="280" data-collision="true" cx="235.061726" cy="204.101439" r="6.684084" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 280, rayon 6.68, en collision</title></circle>
+<circle data-id="281" data-collision="true" cx="762.816564" cy="266.274586" r="7.694267" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 281, rayon 7.69, en collision</title></circle>
+<circle data-id="282" data-collision="false" cx="188.359690" cy="877.348189" r="10.548992" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 282, rayon 10.55, sans collision</title></circle>
+<circle data-id="283" data-collision="true" cx="778.214525" cy="617.075547" r="11.093858" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 283, rayon 11.09, en collision</title></circle>
+<circle data-id="284" data-collision="true" cx="278.681855" cy="280.262149" r="5.777740" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 284, rayon 5.78, en collision</title></circle>
+<circle data-id="285" data-collision="true" cx="737.501995" cy="253.824273" r="12.537444" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 285, rayon 12.54, en collision</title></circle>
+<circle data-id="286" data-collision="true" cx="228.255573" cy="773.390061" r="5.660933" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 286, rayon 5.66, en collision</title></circle>
+<circle data-id="287" data-collision="false" cx="862.834776" cy="901.276524" r="7.707266" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 287, rayon 7.71, sans collision</title></circle>
+<circle data-id="288" data-collision="true" cx="278.705596" cy="277.525946" r="10.286227" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 288, rayon 10.29, en collision</title></circle>
+<circle data-id="289" data-collision="false" cx="915.893444" cy="239.548215" r="3.327876" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 289, rayon 3.33, sans collision</title></circle>
+<circle data-id="290" data-collision="true" cx="235.136490" cy="831.743406" r="6.910881" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 290, rayon 6.91, en collision</title></circle>
+<circle data-id="291" data-collision="false" cx="715.828981" cy="638.775834" r="4.739330" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 291, rayon 4.74, sans collision</title></circle>
+<circle data-id="292" data-collision="true" cx="255.232750" cy="218.845530" r="13.366860" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 292, rayon 13.37, en collision</title></circle>
+<circle data-id="293" data-collision="true" cx="760.104528" cy="294.863888" r="11.653512" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 293, rayon 11.65, en collision</title></circle>
+<circle data-id="294" data-collision="false" cx="358.947900" cy="778.159157" r="7.027410" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 294, rayon 7.03, sans collision</title></circle>
+<circle data-id="295" data-collision="false" cx="606.363139" cy="729.507874" r="5.534126" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 295, rayon 5.53, sans collision</title></circle>
+<circle data-id="296" data-collision="true" cx="194.861686" cy="312.201829" r="9.556430" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 296, rayon 9.56, en collision</title></circle>
+<circle data-id="297" data-collision="false" cx="720.677975" cy="371.626541" r="11.432507" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 297, rayon 11.43, sans collision</title></circle>
+<circle data-id="298" data-collision="false" cx="271.354774" cy="710.663791" r="13.080885" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 298, rayon 13.08, sans collision</title></circle>
+<circle data-id="299" data-collision="false" cx="840.080459" cy="770.345060" r="5.073339" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 299, rayon 5.07, sans collision</title></circle>
+<circle data-id="300" data-collision="true" cx="236.883183" cy="224.874020" r="14.884546" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 300, rayon 14.88, en collision</title></circle>
+<circle data-id="301" data-collision="false" cx="597.613451" cy="314.241013" r="3.579048" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 301, rayon 3.58, sans collision</title></circle>
+<circle data-id="302" data-collision="true" cx="286.329978" cy="670.958252" r="5.030876" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 302, rayon 5.03, en collision</title></circle>
+<circle data-id="303" data-collision="false" cx="778.820586" cy="700.197923" r="4.011723" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 303, rayon 4.01, sans collision</title></circle>
+<circle data-id="304" data-collision="false" cx="172.169597" cy="322.748609" r="8.796544" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 304, rayon 8.80, sans collision</title></circle>
+<circle data-id="305" data-collision="false" cx="742.059456" cy="100.406366" r="4.959234" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 305, rayon 4.96, sans collision</title></circle>
+<circle data-id="306" data-collision="false" cx="342.500457" cy="678.668441" r="2.247223" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 306, rayon 2.25, sans collision</title></circle>
+<circle data-id="307" data-collision="false" cx="803.815410" cy="650.310523" r="2.260414" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 307, rayon 2.26, sans collision</title></circle>
+<circle data-id="308" data-collision="true" cx="125.384328" cy="352.792580" r="2.026601" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 308, rayon 2.03, en collision</title></circle>
+<circle data-id="309" data-collision="true" cx="746.794281" cy="216.118322" r="11.715107" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 309, rayon 11.72, en collision</title></circle>
+<circle data-id="310" data-collision="true" cx="322.876248" cy="691.572270" r="8.270347" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 310, rayon 8.27, en collision</title></circle>
+<circle data-id="311" data-collision="true" cx="775.486427" cy="630.376166" r="4.821219" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 311, rayon 4.82, en collision</title></circle>
+<circle data-id="312" data-collision="true" cx="181.136608" cy="296.815595" r="8.811656" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 312, rayon 8.81, en collision</title></circle>
+<circle data-id="313" data-collision="true" cx="763.621030" cy="280.554517" r="10.284975" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 313, rayon 10.28, en collision</title></circle>
+<circle data-id="314" data-collision="false" cx="357.587288" cy="604.928270" r="10.326448" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 314, rayon 10.33, sans collision</title></circle>
+<circle data-id="315" data-collision="false" cx="872.968664" cy="691.098446" r="10.825009" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 315, rayon 10.83, sans collision</title></circle>
+<circle data-id="316" data-collision="false" cx="244.706598" cy="174.646270" r="4.086790" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 316, rayon 4.09, sans collision</title></circle>
+<circle data-id="317" data-collision="false" cx="875.801698" cy="246.467570" r="8.698157" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 317, rayon 8.70, sans collision</title></circle>
+<circle data-id="318" data-collision="true" cx="205.253047" cy="733.030770" r="5.363211" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 318, rayon 5.36, en collision</title></circle>
+<circle data-id="319" data-collision="false" cx="866.486168" cy="733.822587" r="11.977335" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 319, rayon 11.98, sans collision</title></circle>
+<circle data-id="320" data-collision="true" cx="277.965798" cy="264.847503" r="14.552665" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 320, rayon 14.55, en collision</title></circle>
+<circle data-id="321" data-collision="true" cx="803.655317" cy="271.710961" r="11.972255" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 321, rayon 11.97, en collision</title></circle>
+<circle data-id="322" data-collision="true" cx="218.609970" cy="866.116634" r="14.621645" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 322, rayon 14.62, en collision</title></circle>
+<circle data-id="323" data-collision="true" cx="685.704055" cy="827.862105" r="3.864395" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 323, rayon 3.86, en collision</title></circle>
+<circle data-id="324" data-collision="false" cx="221.117770" cy="301.095871" r="14.755666" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 324, rayon 14.76, sans collision</title></circle>
+<circle data-id="325" data-collision="true" cx="671.445165" cy="247.522721" r="11.691097" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 325, rayon 11.69, en collision</title></circle>
+<circle data-id="326" data-collision="false" cx="410.021730" cy="725.748561" r="13.009680" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 326, rayon 13.01, sans collision</title></circle>
+<circle data-id="327" data-collision="true" cx="917.182128" cy="706.145781" r="3.822485" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 327, rayon 3.82, en collision</title></circle>
+<circle data-id="328" data-collision="true" cx="160.884173" cy="292.350086" r="4.571361" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 328, rayon 4.57, en collision</title></circle>
+<circle data-id="329" data-collision="true" cx="773.680031" cy="259.191937" r="11.091471" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 329, rayon 11.09, en collision</title></circle>
+<circle data-id="330" data-collision="true" cx="222.497293" cy="731.799952" r="14.793142" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 330, rayon 14.79, en collision</title></circle>
+<circle data-id="331" data-collision="true" cx="874.055046" cy="839.809949" r="7.324045" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 331, rayon 7.32, en collision</title></circle>
+<circle data-id="332" data-collision="true" cx="195.761109" cy="144.933514" r="10.731901" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 332, rayon 10.73, en collision</title></circle>
+<circle data-id="333" data-collision="true" cx="768.954554" cy="344.733069" r="6.236767" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 333, rayon 6.24, en collision</title></circle>
+<circle data-id="334" data-collision="true" cx="181.841798" cy="684.166332" r="14.369745" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 334, rayon 14.37, en collision</title></circle>
+<circle data-id="335" data-collision="true" cx="811.064068" cy="702.361086" r="13.083427" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 335, rayon 13.08, en collision</title></circle>
+<circle data-id="336" data-collision="false" cx="218.970787" cy="234.655757" r="5.288003" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 336, rayon 5.29, sans collision</title></circle>
+<circle data-id="337" data-collision="true" cx="699.453611" cy="287.193078" r="3.105662" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 337, rayon 3.11, en collision</title></circle>
+<circle data-id="338" data-collision="false" cx="135.565250" cy="852.328340" r="4.141706" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 338, rayon 4.14, sans collision</title></circle>
+<circle data-id="339" data-collision="false" cx="868.065351" cy="804.033729" r="3.335529" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 339, rayon 3.34, sans collision</title></circle>
+<circle data-id="340" data-collision="true" cx="209.733493" cy="167.098299" r="10.146112" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 340, rayon 10.15, en collision</title></circle>
+<circle data-id="341" data-collision="true" cx="724.245777" cy="346.216367" r="10.673968" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 341, rayon 10.67, en collision</title></circle>
+<circle data-id="342" data-collision="false" cx="114.174020" cy="775.891277" r="8.752627" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 342, rayon 8.75, sans collision</title></circle>
+<circle data-id="343" data-collision="true" cx="735.139816" cy="726.968698" r="2.990393" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 343, rayon 2.99, en collision</title></circle>
+<circle data-id="344" data-collision="true" cx="153.484874" cy="254.189213" r="10.071398" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 344, rayon 10.07, en collision</title></circle>
+<circle data-id="345" data-collision="true" cx="784.490842" cy="164.492536" r="5.317769" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 345, rayon 5.32, en collision</title></circle>
+<circle data-id="346" data-collision="true" cx="300.470167" cy="809.226225" r="13.204250" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 346, rayon 13.20, en collision</title></circle>
+<circle data-id="347" data-collision="true" cx="842.429568" cy="801.836624" r="6.616907" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 347, rayon 6.62, en collision</title></circle>
+<circle data-id="348" data-collision="true" cx="241.663538" cy="245.191928" r="14.797189" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 348, rayon 14.80, en collision</title></circle>
+<circle data-id="349" data-collision="false" cx="828.686400" cy="334.711949" r="8.115975" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 349, rayon 8.12, sans collision</title></circle>
+<circle data-id="350" data-collision="false" cx="242.483560" cy="613.337717" r="3.618731" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 350, rayon 3.62, sans collision</title></circle>
+<circle data-id="351" data-collision="true" cx="727.825891" cy="676.531804" r="7.458738" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 351, rayon 7.46, en collision</title></circle>
+<circle data-id="352" data-collision="false" cx="131.693964" cy="100.233063" r="3.131479" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 352, rayon 3.13, sans collision</title></circle>
+<circle data-id="353" data-collision="true" cx="636.078483" cy="242.654109" r="3.880406" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 353, rayon 3.88, en collision</title></circle>
+<circle data-id="354" data-collision="false" cx="215.661827" cy="608.082978" r="4.662035" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 354, rayon 4.66, sans collision</title></circle>
+<circle data-id="355" data-collision="true" cx="685.633795" cy="797.561359" r="14.935612" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 355, rayon 14.94, en collision</title></circle>
+<circle data-id="356" data-collision="false" cx="297.789724" cy="244.494322" r="5.201126" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 356, rayon 5.20, sans collision</title></circle>
+<circle data-id="357" data-collision="false" cx="726.361278" cy="292.033855" r="5.991554" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 357, rayon 5.99, sans collision</title></circle>
+<circle data-id="358" data-collision="true" cx="289.943103" cy="887.867727" r="13.894100" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 358, rayon 13.89, en collision</title></circle>
+<circle data-id="359" data-collision="true" cx="769.338129" cy="874.754705" r="2.333075" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 359, rayon 2.33, en collision</title></circle>
+<circle data-id="360" data-collision="true" cx="193.202016" cy="271.193450" r="10.224381" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 360, rayon 10.22, en collision</title></circle>
+<circle data-id="361" data-collision="true" cx="733.790890" cy="306.730363" r="2.368120" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 361, rayon 2.37, en collision</title></circle>
+<circle data-id="362" data-collision="true" cx="267.336597" cy="673.943537" r="9.561374" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 362, rayon 9.56, en collision</title></circle>
+<circle data-id="363" data-collision="true" cx="671.596260" cy="769.918339" r="2.633849" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 363, rayon 2.63, en collision</title></circle>
+<circle data-id="364" data-collision="true" cx="274.538518" cy="231.479252" r="14.452347" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 364, rayon 14.45, en collision</title></circle>
+<circle data-id="365" data-collision="false" cx="753.838177" cy="196.023960" r="2.148478" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 365, rayon 2.15, sans collision</title></circle>
+<circle data-id="366" data-collision="false" cx="345.635975" cy="866.431763" r="3.597367" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 366, rayon 3.60, sans collision</title></circle>
+<circle data-id="367" data-collision="true" cx="814.582307" cy="740.060938" r="14.693920" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 367, rayon 14.69, en collision</title></circle>
+<circle data-id="368" data-collision="true" cx="348.777540" cy="259.365677" r="7.170022" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 368, rayon 7.17, en collision</title></circle>
+<circle data-id="369" data-collision="true" cx="780.505642" cy="258.465759" r="2.912163" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 369, rayon 2.91, en collision</title></circle>
+<circle data-id="370" data-collision="false" cx="133.890548" cy="909.199031" r="10.846832" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 370, rayon 10.85, sans collision</title></circle>
+<circle data-id="371" data-collision="true" cx="753.807946" cy="855.813768" r="9.216478" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 371, rayon 9.22, en collision</title></circle>
+<circle data-id="372" data-collision="true" cx="233.602502" cy="209.829960" r="7.897532" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 372, rayon 7.90, en collision</title></circle>
+<circle data-id="373" data-collision="true" cx="762.433394" cy="230.005093" r="13.519541" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 373, rayon 13.52, en collision</title></circle>
+<circle data-id="374" data-collision="true" cx="335.259276" cy="710.709284" r="3.779208" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 374, rayon 3.78, en collision</title></circle>
+<circle data-id="375" data-collision="true" cx="808.544768" cy="705.671405" r="2.226829" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 375, rayon 2.23, en collision</title></circle>
+<circle data-id="376" data-collision="false" cx="91.681719" cy="198.199832" r="11.182180" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 376, rayon 11.18, sans collision</title></circle>
+<circle data-id="377" data-collision="false" cx="855.919164" cy="271.999777" r="10.897752" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 377, rayon 10.90, sans collision</title></circle>
+<circle data-id="378" data-collision="false" cx="262.872585" cy="613.977403" r="3.206935" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 378, rayon 3.21, sans collision</title></circle>
+<circle data-id="379" data-collision="true" cx="801.973213" cy="746.677775" r="11.001411" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 379, rayon 11.00, en collision</title></circle>
+<circle data-id="380" data-collision="true" cx="409.518496" cy="218.954787" r="10.621950" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 380, rayon 10.62, en collision</title></circle>
+<circle data-id="381" data-collision="true" cx="822.977390" cy="304.734167" r="11.351076" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 381, rayon 11.35, en collision</title></circle>
+<circle data-id="382" data-collision="false" cx="364.326996" cy="818.749376" r="3.774296" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 382, rayon 3.77, sans collision</title></circle>
+<circle data-id="383" data-collision="true" cx="804.183048" cy="632.182496" r="9.654040" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 383, rayon 9.65, en collision</title></circle>
+<circle data-id="384" data-collision="false" cx="201.496539" cy="232.066415" r="4.011070" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 384, rayon 4.01, sans collision</title></circle>
+<circle data-id="385" data-collision="false" cx="852.562357" cy="142.070043" r="11.223838" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 385, rayon 11.22, sans collision</title></circle>
+<circle data-id="386" data-collision="false" cx="140.437569" cy="749.034041" r="8.232368" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 386, rayon 8.23, sans collision</title></circle>
+<circle data-id="387" data-collision="false" cx="701.150426" cy="777.292542" r="4.832499" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 387, rayon 4.83, sans collision</title></circle>
+<circle data-id="388" data-collision="true" cx="149.745681" cy="235.002796" r="14.748283" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 388, rayon 14.75, en collision</title></circle>
+<circle data-id="389" data-collision="true" cx="693.080409" cy="292.855301" r="9.993969" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 389, rayon 9.99, en collision</title></circle>
+<circle data-id="390" data-collision="true" cx="333.873149" cy="709.111382" r="5.765753" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 390, rayon 5.77, en collision</title></circle>
+<circle data-id="391" data-collision="false" cx="902.816496" cy="752.644214" r="4.228615" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 391, rayon 4.23, sans collision</title></circle>
+<circle data-id="392" data-collision="true" cx="200.452912" cy="248.521959" r="11.898424" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 392, rayon 11.90, en collision</title></circle>
+<circle data-id="393" data-collision="false" cx="794.316216" cy="384.715452" r="7.125369" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 393, rayon 7.13, sans collision</title></circle>
+<circle data-id="394" data-collision="false" cx="273.299443" cy="621.142397" r="5.886678" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 394, rayon 5.89, sans collision</title></circle>
+<circle data-id="395" data-collision="true" cx="793.392579" cy="747.120426" r="4.854924" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 395, rayon 4.85, en collision</title></circle>
+<circle data-id="396" data-collision="false" cx="227.243730" cy="274.379398" r="4.547957" fill="#2563eb" fill-opacity="0.30" stroke="#2563eb" stroke-width="1.3"><title>Objet 396, rayon 4.55, sans collision</title></circle>
+<circle data-id="397" data-collision="true" cx="846.898107" cy="375.852945" r="10.257172" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 397, rayon 10.26, en collision</title></circle>
+<circle data-id="398" data-collision="true" cx="308.654891" cy="847.505521" r="8.662106" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 398, rayon 8.66, en collision</title></circle>
+<circle data-id="399" data-collision="true" cx="817.016906" cy="710.138300" r="14.291078" fill="#dc2626" fill-opacity="0.30" stroke="#dc2626" stroke-width="1.3"><title>Objet 399, rayon 14.29, en collision</title></circle>
+</g><rect width="1000" height="1000" fill="none" stroke="#334155" stroke-width="2"/>
+</g>
+<text x="60" y="1197" font-size="16" fill="#475569">Monde 1000 × 1000. Origine en haut à gauche, x vers la droite, y vers le bas.</text>
+<text x="60" y="1223" font-size="15" fill="#475569">Un contact compte comme une collision. Survoler un cercle pour voir son identifiant.</text>
+</svg>
