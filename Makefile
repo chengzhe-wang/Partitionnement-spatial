@@ -13,7 +13,7 @@ TEST_QUADTREE = build/test_quadtree
 TEST_MOUVEMENTS = build/test_mouvements
 TEST_SVG = build/test_svg
 
-.PHONY: all test clean
+.PHONY: all test test-demo demo clean
 
 all: $(PROGRAMME)
 
@@ -47,6 +47,18 @@ test: $(TEST) $(TEST_GRILLE) $(TEST_QUADTREE) $(TEST_MOUVEMENTS) $(TEST_SVG)
 	./$(TEST_QUADTREE)
 	./$(TEST_MOUVEMENTS)
 	./$(TEST_SVG)
+
+# Tests optionnels de la page autonome, avec Node.js et le compilateur C habituel.
+build/test_demo_reference: demo/tests/reference_native.c $(COMMUNS) $(ENTETES)
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) demo/tests/reference_native.c $(COMMUNS) -o $@ $(LDLIBS)
+
+test-demo: build/test_demo_reference
+	node demo/tests/test_moteur.cjs build/test_demo_reference
+
+# Reconstruction optionnelle, avec LLVM capable de cibler wasm32.
+demo:
+	sh demo/construire_demo.sh
 
 clean:
 	rm -rf build

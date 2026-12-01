@@ -2,6 +2,8 @@
 
 Projet d'algorithmique sur la recherche d'objets proches et la détection de collisions dans un monde 2D. Les six étapes sont implémentées : scènes reproductibles, méthode naïve, grille uniforme, quadtree, mouvements, mesures de performance, export SVG et analyse des résultats.
 
+Une [démonstration interactive](demo/demo_interactive.html) permet aussi d'explorer ces trois méthodes dans un navigateur. Les calculs utilisent les mêmes sources C, compilées en WebAssembly. Le fichier HTML fourni fonctionne hors ligne, sans compilation ni serveur.
+
 ## Compilation
 
 Il faut disposer d'un compilateur compatible C11, comme GCC ou Clang.
@@ -190,7 +192,7 @@ L'arbre adapte la taille des zones à la répartition des objets. Une grande zon
 
 Ces commandes effectuent dix pas de temps. À chaque pas, le programme déplace les objets selon leurs vitesses, reconstruit l'index choisi puis compte les collisions. Il affiche la position du premier objet et le total des collisions. Remplacer la méthode par `naif` permet de comparer les résultats sur exactement les mêmes déplacements.
 
-Les cercles rebondissent sur les limites du monde en conservant la valeur absolue de leur vitesse. Le rayon est pris en compte pour garder le cercle entier à l'intérieur. Les collisions entre objets sont détectées mais ne modifient pas leur trajectoire. Un pas correspond à une unité de temps simulée, sans attente réelle ni animation.
+Les cercles rebondissent sur les limites du monde en conservant la valeur absolue de leur vitesse. Le rayon est pris en compte pour garder le cercle entier à l'intérieur. Les collisions entre objets sont détectées mais ne modifient pas leur trajectoire. Dans le terminal, un pas correspond à une unité de temps simulée, sans attente réelle ni animation. La démonstration interactive décrite ci-dessous affiche les déplacements dans le navigateur.
 
 Déplacer les n objets coûte O(n) pour les vitesses générées et le pas de temps utilisé. La mise à jour se fait par reconstruction complète : O(n + C) pour la grille et O(n × (D + 1) + T) pour le quadtree. La méthode naïve lit directement les nouvelles positions et n'a aucun index à mettre à jour.
 
@@ -296,6 +298,82 @@ Les exemples fournis utilisent 400 objets et la graine 42 :
 ![Exemple de quadtree et de collisions](visualisations/amas_quadtree.svg)
 
 L'export réutilise les recherches par rectangle de l'index pour trouver les candidats, puis applique le test exact entre cercles. Il marque les objets avec un tableau de booléens au lieu de stocker toutes les paires. Une table triée relie les identifiants aux indices, même s'ils sont différents. La mémoire temporaire est donc O(n), et non O(nombre de paires). Le temps d'export inclut ces recherches et l'écriture du dessin. Il n'entre pas dans les mesures du benchmark.
+
+## Démonstration interactive dans le navigateur
+
+Ouvrir [demo/demo_interactive.html](demo/demo_interactive.html) avec un navigateur compatible WebAssembly. Le fichier contient déjà le moteur C compilé, donc il fonctionne sans connexion, sans serveur et sans installation supplémentaire. Sur GitHub, récupérer le fichier ou le dépôt pour l'ouvrir localement, la vue du code HTML n'exécute pas la démo.
+
+Sur macOS, depuis le dossier du projet :
+
+```sh
+open demo/demo_interactive.html
+```
+
+Sous Windows ou Linux, ouvrir ce même fichier depuis l'explorateur de fichiers. La page démarre avec 400 objets en amas, de rayons variables, et la graine 42. Les objets s'animent jusqu'à un clic sur **Pause**.
+
+### Manipulations disponibles
+
+| Commande | Utilisation |
+| --- | --- |
+| Force brute, grille uniforme, quadtree | Changer la méthode en conservant la scène actuelle |
+| Collisions | Cliquer sur un cercle pour afficher ses partenaires, ou le déplacer par glisser-déposer |
+| Rectangle | Tracer une zone avec la souris pour trouver les cercles qui la touchent |
+| Voisins | Cliquer pour placer le point de recherche et régler k de 1 à 20 |
+| Pause / Reprendre | Arrêter ou reprendre les déplacements |
+| Pas suivant | Mettre en pause et avancer d'un seul pas |
+| Nouvelle scène | Régénérer la scène initiale avec les paramètres et la graine affichés |
+| Scène de la soutenance | Revenir à 400 objets, graine 42, amas et rayons variables |
+| Grande scène | Passer à 5 000 objets uniformes de rayon 5, graine 42 |
+| Comparer sur cette scène | Mettre en pause et mesurer les trois méthodes sur le même état |
+
+Le nombre d'objets peut varier de 10 à 10 000. On peut aussi changer la graine, la répartition, les rayons, la vitesse et l'affichage des partitions. Une nouvelle scène conserve le choix pause ou animation.
+
+Les cercles rouges participent à des collisions entre objets. Les contours verts indiquent les résultats de la recherche par rectangle ou de voisins, indépendamment de la couleur du cercle. Les traits gris montrent les partitions. Il faut distinguer la recherche des objets qui touchent un rectangle de la détection des collisions entre les cercles.
+
+### Exemple rapide pour la soutenance
+
+1. Cliquer sur **Pause**, puis sur **Scène de la soutenance** pour revenir au pas zéro.
+2. Choisir successivement les trois méthodes. Sur cet état, chacune trouve **441 paires en collision**. Observer le changement de partitions et de nombre de tests exacts.
+3. Cliquer sur **Comparer sur cette scène**, puis essayer les onglets **Rectangle** et **Voisins**.
+4. Utiliser **Pas suivant** ou déplacer un cercle pour montrer la mise à jour des résultats.
+
+En mode collisions, la comparaison vérifie le **total des paires**, sans comparer leurs listes dans l'interface. Pour les rectangles, elle compare les listes triées d'identifiants. Pour les voisins, elle compare les identifiants et les distances au carré. Les tests automatisés décrits plus bas comparent aussi les listes complètes des paires avec le C natif. Une comparaison est effacée lorsque la scène ou la requête change.
+
+### Interpréter les mesures de la page
+
+- Les « tests exacts » comptent les appels aux tests cercle/cercle ou cercle/rectangle. Ils n'incluent pas le parcours des cellules et des nœuds. Les calculs de distance des voisins ne sont pas comptés.
+- Les durées sont indicatives, mesurées avec l'horloge du navigateur. La préparation inclut la libération de l'ancien index. Les compteurs et le stockage des paires ajoutent aussi du travail. Ces durées ne remplacent pas le benchmark C ni l'analyse de `mesures_completes.csv`.
+- Les index utilisent des adresses de 32 bits dans cette démo, contre 64 bits dans les campagnes fournies. Leur taille diffère donc. La mémoire affichée exclut notamment le moteur WebAssembly, les buffers d'affichage et le navigateur.
+- Toutes les collisions sont comptées, mais seuls les **600 000 premières paires** sont stockées pour les couleurs et les liens. Si la limite est dépassée, la page le signale. Les partenaires sont partiels, et les cercles dont aucune paire n'est connue sont gris, avec un état inconnu.
+- Le mouvement suit les images du navigateur. Ce n'est pas une simulation en temps réel à durée fixe ni une mesure de fréquence d'affichage du moteur C.
+
+### Vérifier ou reconstruire la démo
+
+Les tests optionnels demandent Node.js, en plus du compilateur C déjà utilisé pour le projet :
+
+```sh
+make test-demo
+```
+
+Ils lisent le moteur réellement embarqué dans la page et comparent les trois méthodes à la référence C native sur 19 scènes, y compris après déplacement. Ils vérifient les positions, les rectangles, les voisins et les listes complètes de collisions, ainsi que la limite d'aperçu et la réutilisation de la mémoire. Aucune installation npm ni compilation WebAssembly n'est nécessaire pour ces tests. `make test` reste consacré aux cinq suites C habituelles.
+
+La reconstruction est utile uniquement après une modification des sources C ou du modèle HTML. Elle nécessite Python 3, Clang avec la cible `wasm32` et l'éditeur de liens `wasm-ld` de LLVM :
+
+```sh
+make demo
+# Équivalent, utilisable depuis le dossier du projet :
+sh demo/construire_demo.sh
+```
+
+Le Clang système du Mac utilisé pour les vérifications ne prend pas en charge cette cible. Si les outils LLVM sont installés ailleurs, fournir leurs chemins, par exemple :
+
+```sh
+CLANG="/chemin/llvm/bin/clang" WASM_LD="/chemin/llvm/bin/wasm-ld" sh demo/construire_demo.sh
+```
+
+Le script accepte les chemins contenant des espaces. Il compile dans `demo/moteur/build/`, qui est ignoré par Git, puis régénère `demo/demo_interactive.html`. Modifier `demo/moteur/page_modele.html` pour changer l'interface. Le HTML autonome et ses sources doivent être conservés ensemble dans le dépôt. La compilation du programme principal avec `make` ne dépend pas de ces outils WebAssembly.
+
+La démo a été vérifiée hors ligne dans Chrome sur macOS, avec les trois modes, les déplacements manuels, les contrôles de pause, les comparaisons et un affichage étroit. Les autres navigateurs et systèmes n'ont pas été testés directement.
 
 ## Analyse des résultats
 
@@ -444,5 +522,11 @@ Pour un premier essai facile à vérifier, ce rectangle couvre tout le monde et 
 - `resultats/` : mesures CSV réellement exécutées
 - `resultats/graphiques/` : graphiques de l'analyse en SVG et PNG
 - `visualisations/` : exemples de scènes SVG générées par le programme C
+- `demo/demo_interactive.html` : démonstration autonome, moteur WebAssembly intégré
+- `demo/moteur/demo_api.c` : interface entre la page et les fonctions C du projet
+- `demo/moteur/libc/` : fonctions minimales nécessaires à cette compilation WebAssembly
+- `demo/moteur/page_modele.html` : interface de la démo et appels au moteur
+- `demo/construire_demo.sh` et `demo/moteur/integrer_wasm.py` : reconstruction de la page autonome
+- `demo/tests/` : comparaison du moteur embarqué avec une référence C native
 
-Le programme et l'export de scènes restent entièrement en C11, sans dépendance graphique. Les graphiques statistiques sont des fichiers d'analyse séparés et ne sont pas nécessaires à la compilation.
+Le programme en ligne de commande et l'export de scènes restent entièrement en C11, sans dépendance graphique. La démo utilise HTML et JavaScript pour l'affichage et les interactions, avec les algorithmes C compilés en WebAssembly. Les graphiques statistiques sont des fichiers d'analyse séparés et ne sont pas nécessaires à la compilation.

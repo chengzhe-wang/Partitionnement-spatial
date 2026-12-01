@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partitionnement spatial en C : démonstration interactive</title>
+<style>
+  :root {
+    --encre: #1E293B; --encre2: #334155; --doux: #64748B; --trait: #CBD5E1;
+    --panneau: #F1F5F9; --fond: #FFFFFF; --sarcelle: #0F766E; --sarcelle-clair: #E6F2F1;
+    --naif: #7A808A; --grille: #D46F12; --quadtree: #7B3FA0;
+    --bleu: #2563EB; --rouge: #DC2626; --gris: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--encre);
+    background: var(--fond); font-size: 14px;
+  }
+  .page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; padding: 16px 20px; height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; }
+  .badge { font-size: 12px; color: var(--sarcelle); background: var(--sarcelle-clair); padding: 3px 10px; border-radius: 99px; }
+  .scene { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .barre-modes { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+  .onglet {
+    border: 1px solid var(--trait); background: var(--fond); color: var(--encre2);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 600;
+  }
+  .onglet.actif { background: var(--encre); color: #fff; border-color: var(--encre); }
+  .aide { color: var(--doux); font-size: 13px; margin-left: 8px; }
+  .cadre { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+  canvas { border: 1px solid var(--encre); background: #fff; touch-action: none; cursor: crosshair; }
+  .bulle {
+    position: absolute; pointer-events: none; background: var(--encre); color: #fff; font-size: 12px;
+    padding: 6px 9px; border-radius: 6px; white-space: nowrap; display: none; z-index: 2; line-height: 1.45;
+  }
+  .commandes { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  button.action {
+    border: none; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer;
+    background: var(--panneau); color: var(--encre);
+  }
+  button.action.principal { background: var(--sarcelle); color: #fff; }
+  button.action:hover { filter: brightness(0.95); }
+  aside { overflow-y: auto; min-height: 0; min-width: 0; padding-right: 4px; }
+  .bloc { background: var(--panneau); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .bloc h2 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doux); margin: 0 0 8px; }
+  .methode { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-weight: 600; }
+  .methode input { accent-color: var(--encre); }
+  .pastille { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
+  .ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; }
+  .ligne label { color: var(--encre2); }
+  .ligne select, .ligne input[type=number] { font: inherit; padding: 3px 6px; border: 1px solid var(--trait); border-radius: 6px; background: #fff; }
+  .ligne input[type=number] { width: 90px; }
+  input[type=range] { width: 150px; accent-color: var(--sarcelle); }
+  .valeur { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  /* Réserver la place des décimales pour que la barre reste immobile. */
+  #vitesse-val { display: inline-block; width: 4ch; }
+  .stats .ligne { border-bottom: 1px solid #E2E8F0; }
+  .stats .ligne:last-child { border-bottom: none; }
+  .note { font-size: 12px; color: var(--doux); margin: 6px 0 0; line-height: 1.4; }
+  .gros { font-size: 22px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 3px; border-bottom: 1px solid #E2E8F0; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--doux); font-weight: 600; font-size: 12px; }
+  .verdict { margin-top: 8px; font-weight: 600; }
+  .ok { color: var(--sarcelle); } .ko { color: var(--rouge); }
+  .legende span { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-size: 13px; }
+  .rond { width: 12px; height: 12px; border-radius: 50%; border: 2px solid; display: inline-block; }
+  .detail { font-size: 13px; color: var(--encre2); line-height: 1.5; min-height: 20px; }
+  @media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); height: auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Partitionnement spatial en C</h1>
+    <span class="badge">Calculs faits par notre code C, compilé en WebAssembly</span>
+  </header>
+
+  <section class="scene">
+    <div class="barre-modes">
+      <button class="onglet actif" data-mode="collisions">Collisions</button>
+      <button class="onglet" data-mode="zone">Rectangle</button>
+      <button class="onglet" data-mode="voisins">Voisins</button>
+      <span class="aide" id="aide"></span>
+    </div>
+    <div class="cadre" id="cadre">
+      <canvas id="toile" aria-label="Monde de 1000 par 1000 unités avec les objets"></canvas>
+      <div class="bulle" id="bulle"></div>
+    </div>
+    <div class="commandes">
+      <button class="action principal" id="pause">Pause</button>
+      <button class="action" id="pas">Pas suivant</button>
+      <button class="action" id="nouvelle">Nouvelle scène</button>
+      <button class="action" id="scenario-soutenance">Scène de la soutenance</button>
+      <button class="action" id="scenario-grande">Grande scène</button>
+      <span class="legende" style="margin-left:auto">
+        <span><i class="rond" style="border-color:var(--bleu);background:#BFD0F7"></i>Sans collision</span>
+        <span><i class="rond" style="border-color:var(--rouge);background:#F3C0C0"></i>En collision</span>
+        <span><i class="rond" style="border-color:var(--gris);border-radius:0;border-width:1px"></i>Partitions</span>
+      </span>
+    </div>
+  </section>
+
+  <aside>
+    <div class="bloc">
+      <h2>Méthode</h2>
+      <label class="methode"><input type="radio" name="methode" value="0"><span class="pastille" style="background:var(--naif)"></span>Force brute</label>
+      <label class="methode"><input type="radio" name="methode" value="1" checked><span class="pastille" style="background:var(--grille)"></span>Grille uniforme</label>
+      <label class="methode"><input type="radio" name="methode" value="2"><span class="pastille" style="background:var(--quadtree)"></span>Quadtree</label>
+      <div class="ligne"><label for="partitions">Afficher les partitions</label><input type="checkbox" id="partitions" checked></div>
+      <p class="note" id="note-methode"></p>
+    </div>
+
+    <div class="bloc">
+      <h2>Scène</h2>
+      <div class="ligne"><label for="nombre">Objets</label><span><input type="range" id="nombre" min="10" max="10000" step="10" value="400"> <span class="valeur" id="nombre-val">400</span></span></div>
+      <div class="ligne"><label for="repartition">Répartition</label><select id="repartition"><option value="0">Uniforme</option><option value="1" selected>Amas</option></select></div>
+      <div class="ligne"><label for="tailles">Rayons</label><select id="tailles"><option value="0">Homogènes (5)</option><option value="1" selected>Variables (2 à 15)</option></select></div>
+      <div class="ligne"><label for="graine">Graine</label><input type="number" id="graine" value="42" min="0" max="4294967295"></div>
+      <div class="ligne"><label for="vitesse">Vitesse</label><span><input type="range" id="vitesse" min="0" max="3" step="0.25" value="1"> <span class="valeur" id="vitesse-val">1</span></span></div>
+    </div>
+
+    <div class="bloc stats">
+      <h2>Statistiques <span id="stats-methode"></span></h2>
+      <div class="ligne"><label>Pas effectués</label><span class="valeur" id="s-pas">0</span></div>
+      <div class="ligne"><label id="s-resultat-label">Paires en collision</label><span class="valeur gros" id="s-resultat">0</span></div>
+      <div class="ligne"><label>Objets en collision</label><span class="valeur" id="s-objets-col">0</span></div>
+      <div class="ligne"><label>Tests exacts effectués</label><span class="valeur" id="s-tests">0</span></div>
+      <div class="ligne"><label id="s-ref-label">Paires pour la force brute</label><span class="valeur" id="s-ref">0</span></div>
+      <div class="ligne"><label>Tests évités</label><span class="valeur" id="s-evites">0 %</span></div>
+      <div class="ligne"><label>Préparation de l'index</label><span class="valeur" id="s-construction">0 ms</span></div>
+      <div class="ligne"><label id="s-requete-label">Détection des collisions</label><span class="valeur" id="s-requete">0 ms</span></div>
+      <div class="ligne"><label>Mémoire de l'index</label><span class="valeur" id="s-memoire">0 o</span></div>
+      <div class="ligne" id="ligne-structure"><label>Structure</label><span class="valeur" id="s-structure">-</span></div>
+      <p class="note">Temps indicatifs dans le navigateur, avec compteurs de tests et stockage des paires. La préparation inclut la libération de l'ancien index. Les mesures de référence viennent du benchmark C (mesures_completes.csv). La mémoire d'index est calculée en 32 bits ici, contre 64 bits dans nos mesures. Elle n'inclut pas toute la mémoire du navigateur.</p>
+      <p class="note" id="limite-paires" role="status" hidden></p>
+    </div>
+
+    <div class="bloc">
+      <h2>Sélection</h2>
+      <div id="reglage-voisins" hidden><div class="ligne"><label for="k">Nombre de voisins (k)</label><span><input type="range" id="k" min="1" max="20" value="5"> <span class="valeur" id="k-val">5</span></span></div></div>
+      <div class="detail" id="detail">Survolez un objet pour voir ses informations. Cliquez pour le sélectionner.</div>
+    </div>
+
+    <div class="bloc">
+      <h2>Comparer les 3 méthodes</h2>
+      <button class="action principal" id="comparer">Comparer sur cette scène</button>
+      <div id="comparaison"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const MOTEUR = "__MOTEUR_WASM__";
+
+const NOMS = ["Force brute", "Grille uniforme", "Quadtree"];
+const COULEURS = ["#7A808A", "#D46F12", "#7B3FA0"];
+const AIDES = {
+  collisions: "Cliquez sur un objet pour voir ses collisions. Faites-le glisser pour le déplacer.",
+  zone: "Tracez un rectangle à la souris pour chercher les objets qui le touchent.",
+  voisins: "Cliquez ou faites glisser le point pour chercher ses plus proches voisins."
+};
+
+const etat = {
+  mode: "collisions", methode: 1, partitions: true,
+  nombre: 400, graine: 42, amas: 1, variables: 1, vitesse: 1,
+  enPause: false, pas: 0, aRecalculer: true,
+  selection: -1, survol: -1, glisse: -1,
+  zone: { x0: 150, y0: 150, x1: 350, y1: 350 }, traceZone: null,
+  point: { x: 250, y: 250 }, k: 5, glissePoint: false,
+};
+const resultat = {
+  total: 0, tests: 0, construction: 0, requete: 0, memoire: 0, noeuds: 0, cote: 0, taille: 0,
+  feuilles: null, partenaires: null, enCollision: null, rectangle: null, voisins: [], positions: null,
+};
+
+let ex, memoire;
+const tampon = () => memoire.buffer;
+
+/* ---------- Mesure des temps : répétitions jusqu'à environ 1 ms ---------- */
+const repetitions = {}, moyennes = {};
+/* Répète l'opération jusqu'à au moins "cible" ms, car l'horloge du navigateur
+ * est trop grossière pour une seule exécution très courte. */
+function chronometrer(fn, n, cible) {
+  for (;;) {
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) fn();
+    const duree = performance.now() - t0;
+    if (duree >= cible || n >= 65536) return { n, duree };
+    n *= duree > 0 ? Math.min(8, Math.max(2, Math.ceil(cible / duree))) : 8;
+  }
+}
+function mesurer(cle, fn) {
+  const { n, duree } = chronometrer(fn, repetitions[cle] || 1, 2);
+  const v = duree / n;
+  repetitions[cle] = duree > 12 && n > 1 ? Math.max(1, Math.floor(n / 2)) : n;
+  moyennes[cle] = moyennes[cle] == null ? v : moyennes[cle] * 0.8 + v * 0.2;
+  return moyennes[cle];
+}
+function oublierMesures() {
+  for (const k in repetitions) delete repetitions[k];
+  for (const k in moyennes) delete moyennes[k];
+}
+
+/* ---------- Appels au code C ---------- */
+function genererScene() {
+  ex.demo_generer(etat.nombre, etat.graine >>> 0, etat.amas, etat.variables);
+  etat.pas = 0; etat.selection = -1; etat.survol = -1;
+  oublierMesures();
+  $("comparaison").innerHTML = "";
+  etat.aRecalculer = true;
+}
+
+function preparerIndex(methode) {
+  ex.demo_liberer();
+  if (!ex.demo_construire(methode)) throw new Error("Impossible de construire l'index spatial.");
+}
+
+function construireEtChercher(methode, mode, avecMesure, prefixe) {
+  const cle = (prefixe || "") + methode;
+  let construction = 0, requete = 0;
+  if (avecMesure) {
+    construction = mesurer("c" + cle, () => preparerIndex(methode));
+  } else {
+    preparerIndex(methode);
+  }
+  let total = 0, tests = 0, signature = "";
+  const lancer = (fn) => {
+    if (avecMesure) requete = mesurer("r" + mode + cle, () => { total = fn(); });
+    else total = fn();
+  };
+  if (mode === "collisions") {
+    lancer(() => ex.demo_collisions());
+    tests = ex.demo_tests_collision();
+    signature = String(total);
+  } else if (mode === "zone") {
+    const z = zoneNormalisee();
+    lancer(() => ex.demo_rectangle(z.x0, z.y0, z.x1, z.y1));
+    tests = ex.demo_tests_rectangle();
+    const ids = Array.from(new Uint32Array(tampon(), ex.demo_ptr_rectangle(), total)).sort((a, b) => a - b);
+    signature = total + ":" + ids.join(",");
+  } else {
+    lancer(() => ex.demo_voisins(etat.point.x, etat.point.y, etat.k));
+    tests = NaN;
+    const v = new Float64Array(tampon(), ex.demo_ptr_voisins(), 2 * total);
+    const ids = []; for (let i = 0; i < total; i++) ids.push(v[2 * i], v[2 * i + 1]);
+    signature = ids.join(",");
+  }
+  return { total, tests, construction, requete, signature };
+}
+
+function calculer() {
+  const r = construireEtChercher(etat.methode, etat.mode, true);
+  Object.assign(resultat, r);
+  resultat.memoire = ex.demo_memoire();
+  resultat.noeuds = ex.demo_noeuds();
+  resultat.cote = ex.demo_cote_grille();
+  resultat.taille = ex.demo_taille_cellule();
+  resultat.positions = new Float64Array(tampon(), ex.demo_positions(), 3 * etat.nombre).slice();
+
+  // Les collisions servent toujours à colorer les objets.
+  resultat.totalCollisions = resultat.total;
+  if (etat.mode !== "collisions") {
+    resultat.totalCollisions = ex.demo_collisions();
+    // La requête du mode courant est relancée pour conserver ses résultats.
+  }
+  lirePaires();
+  if (etat.mode === "zone") {
+    const z = zoneNormalisee();
+    const n = ex.demo_rectangle(z.x0, z.y0, z.x1, z.y1);
+    resultat.rectangle = new Set(new Uint32Array(tampon(), ex.demo_ptr_rectangle(), n));
+  } else resultat.rectangle = null;
+  if (etat.mode === "voisins") {
+    const n = ex.demo_voisins(etat.point.x, etat.point.y, etat.k);
+    const v = new Float64Array(tampon(), ex.demo_ptr_voisins(), 2 * n);
+    resultat.voisins = [];
+    for (let i = 0; i < n; i++) resultat.voisins.push({ id: v[2 * i], d: Math.sqrt(v[2 * i + 1]) });
+  } else resultat.voisins = [];
+
+  if (etat.methode === 2 && etat.partitions) {
+    const n = ex.demo_feuilles();
+    resultat.feuilles = new Float64Array(tampon(), ex.demo_ptr_feuilles(), 5 * n).slice();
+  } else resultat.feuilles = null;
+}
+
+function lirePaires() {
+  const n = ex.demo_paires_stockees();
+  const p = new Uint32Array(tampon(), ex.demo_ptr_paires(), 2 * n);
+  const enCollision = new Uint32Array(etat.nombre);
+  for (let i = 0; i < 2 * n; i++) enCollision[p[i]]++;
+  resultat.enCollision = enCollision;
+  resultat.paires = p.slice();
+  resultat.pairesLimitees = n < resultat.totalCollisions;
+}
+
+function partenaires(id) {
+  const p = resultat.paires, liste = [];
+  if (!p) return liste;
+  for (let i = 0; i < p.length; i += 2) {
+    if (p[i] === id) liste.push(p[i + 1]);
+    else if (p[i + 1] === id) liste.push(p[i]);
+  }
+  return liste.sort((a, b) => a - b);
+}
+
+function zoneNormalisee() {
+  const z = etat.traceZone || etat.zone;
+  const borne = (v) => Math.min(1000, Math.max(0, v));
+  return {
+    x0: borne(Math.min(z.x0, z.x1)), y0: borne(Math.min(z.y0, z.y1)),
+    x1: borne(Math.max(z.x0, z.x1)), y1: borne(Math.max(z.y0, z.y1)),
+  };
+}
+
+/* ---------- Dessin ---------- */
+const toile = document.getElementById("toile");
+const ctx = toile.getContext("2d");
+let echelle = 1, cote = 600;
+
+function redimensionner() {
+  const cadre = document.getElementById("cadre");
+  const hauteur = window.innerWidth <= 900 ? cadre.clientWidth : (cadre.clientHeight || cadre.clientWidth);
+  const dispo = Math.min(cadre.clientWidth, hauteur);
+  cote = Math.max(1, Math.floor(dispo) - 2);
+  const dpr = window.devicePixelRatio || 1;
+  toile.style.width = cote + "px"; toile.style.height = cote + "px";
+  toile.width = Math.round(cote * dpr); toile.height = Math.round(cote * dpr);
+  echelle = (cote * dpr) / 1000;
+}
+
+function dessiner() {
+  const s = echelle, pos = resultat.positions;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  const ligne = 1 / s;
+
+  // Partitions
+  if (etat.partitions) {
+    ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = ligne;
+    if (etat.methode === 1 && resultat.cote > 0) {
+      ctx.beginPath();
+      for (let i = 1; i < resultat.cote; i++) {
+        const v = i * resultat.taille;
+        ctx.moveTo(v, 0); ctx.lineTo(v, 1000); ctx.moveTo(0, v); ctx.lineTo(1000, v);
+      }
+      ctx.stroke();
+    } else if (etat.methode === 2 && resultat.feuilles) {
+      const f = resultat.feuilles;
+      ctx.beginPath();
+      for (let i = 0; i < f.length; i += 5) ctx.rect(f[i], f[i + 1], f[i + 2] - f[i], f[i + 3] - f[i + 1]);
+      ctx.stroke();
+    }
+  }
+
+  // Zone de recherche
+  if (etat.mode === "zone") {
+    const z = zoneNormalisee();
+    ctx.fillStyle = "rgba(15,118,110,0.07)"; ctx.fillRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0);
+    ctx.setLineDash([8 * ligne, 5 * ligne]); ctx.strokeStyle = "#0F766E"; ctx.lineWidth = 2 * ligne;
+    ctx.strokeRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); ctx.setLineDash([]);
+  }
+
+  if (!pos) return;
+  const n = pos.length / 3;
+  const sel = etat.selection, lies = sel >= 0 ? new Set(partenaires(sel)) : null;
+  const voisinsSet = new Set(resultat.voisins.map((v) => v.id));
+
+  // Liens de la sélection et des voisins
+  if (sel >= 0 && sel < n) {
+    ctx.strokeStyle = "#1E293B"; ctx.lineWidth = 1.5 * ligne; ctx.beginPath();
+    for (const j of lies) { ctx.moveTo(pos[3 * sel], pos[3 * sel + 1]); ctx.lineTo(pos[3 * j], pos[3 * j + 1]); }
+    ctx.stroke();
+  }
+  if (etat.mode === "voisins" && resultat.voisins.length) {
+    const dernier = resultat.voisins[resultat.voisins.length - 1].d;
+    ctx.setLineDash([6 * ligne, 5 * ligne]); ctx.strokeStyle = "#0F766E"; ctx.lineWidth = 1.5 * ligne;
+    ctx.beginPath(); ctx.arc(etat.point.x, etat.point.y, dernier, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "#0F766E"; ctx.lineWidth = 2 * ligne; ctx.beginPath();
+    for (const v of resultat.voisins) { ctx.moveTo(etat.point.x, etat.point.y); ctx.lineTo(pos[3 * v.id], pos[3 * v.id + 1]); }
+    ctx.stroke();
+  }
+
+  // Objets
+  const attenuer = sel >= 0;
+  for (let i = 0; i < n; i++) {
+    const x = pos[3 * i], y = pos[3 * i + 1], r = pos[3 * i + 2];
+    const rouge = resultat.enCollision && resultat.enCollision[i] > 0;
+    const mis = !attenuer || i === sel || lies.has(i);
+    ctx.globalAlpha = mis ? 1 : 0.35;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+    const inconnu = !rouge && resultat.pairesLimitees;
+    ctx.fillStyle = rouge ? "rgba(220,38,38,0.28)" : inconnu ? "rgba(148,163,184,0.28)" : "rgba(37,99,235,0.28)"; ctx.fill();
+    ctx.lineWidth = 1.2 * ligne; ctx.strokeStyle = rouge ? "#DC2626" : inconnu ? "#64748B" : "#2563EB"; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Mises en évidence
+  const entourer = (i, couleur, epaisseur) => {
+    ctx.beginPath(); ctx.arc(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2] + 2.5 * ligne, 0, 2 * Math.PI);
+    ctx.strokeStyle = couleur; ctx.lineWidth = epaisseur * ligne; ctx.stroke();
+  };
+  if (resultat.rectangle) for (const i of resultat.rectangle) if (i < n) entourer(i, "#0F766E", 2.5);
+  for (const i of voisinsSet) if (i < n) entourer(i, "#0F766E", 3);
+  if (sel >= 0 && sel < n) { for (const j of lies) entourer(j, "#DC2626", 3); entourer(sel, "#1E293B", 3.5); }
+  if (etat.survol >= 0 && etat.survol < n) entourer(etat.survol, "#1E293B", 1.5);
+
+  // Point des voisins
+  if (etat.mode === "voisins") {
+    const p = etat.point, t = 9 * ligne;
+    ctx.strokeStyle = "#1E293B"; ctx.lineWidth = 3 * ligne; ctx.beginPath();
+    ctx.moveTo(p.x - t, p.y - t); ctx.lineTo(p.x + t, p.y + t); ctx.moveTo(p.x + t, p.y - t); ctx.lineTo(p.x - t, p.y + t);
+    ctx.stroke();
+  }
+}
+
+/* ---------- Affichage des statistiques ---------- */
+const $ = (id) => document.getElementById(id);
+const nf = new Intl.NumberFormat("fr-FR");
+function formaterTemps(ms) {
+  if (!isFinite(ms)) return "-";
+  if (ms < 1) return nf.format(Math.round(ms * 1000)) + " µs";
+  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(ms) + " ms";
+}
+function formaterOctets(o) {
+  if (o === 0) return "0 o";
+  if (o < 1000) return nf.format(o) + " o";
+  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(o / 1000) + " ko";
+}
+
+let dernierAffichage = 0;
+function afficherStats(force) {
+  const maintenant = performance.now();
+  if (!force && maintenant - dernierAffichage < 200) return;
+  dernierAffichage = maintenant;
+  const n = etat.nombre, m = etat.methode;
+  $("stats-methode").innerHTML = `· <span style="color:${COULEURS[m]}">${NOMS[m]}</span>`;
+  $("s-pas").textContent = nf.format(etat.pas);
+  let objetsCol = 0;
+  if (resultat.enCollision) for (const c of resultat.enCollision) if (c > 0) objetsCol++;
+  $("s-objets-col").textContent = (resultat.pairesLimitees ? "au moins " : "") + nf.format(objetsCol);
+  $("limite-paires").hidden = !resultat.pairesLimitees;
+  $("limite-paires").textContent = resultat.pairesLimitees
+    ? `Aperçu limité aux ${nf.format(resultat.paires.length / 2)} premières paires. Le total est complet, mais les liens et partenaires sont partiels. Les cercles gris ont un état de collision inconnu.` : "";
+  $("reglage-voisins").hidden = etat.mode !== "voisins";
+
+  if (etat.mode === "collisions") {
+    const ref = n * (n - 1) / 2;
+    $("s-resultat-label").textContent = "Paires en collision";
+    $("s-resultat").textContent = nf.format(resultat.total);
+    $("s-tests").textContent = nf.format(resultat.tests);
+    $("s-ref-label").textContent = "Paires pour la force brute";
+    $("s-ref").textContent = nf.format(ref);
+    $("s-evites").textContent = ref > 0 ? (100 * (1 - resultat.tests / ref)).toFixed(1).replace(".", ",") + " %" : "-";
+    $("s-requete-label").textContent = "Détection des collisions";
+  } else if (etat.mode === "zone") {
+    $("s-resultat-label").textContent = "Objets qui touchent le rectangle";
+    $("s-resultat").textContent = nf.format(resultat.total);
+    $("s-tests").textContent = nf.format(resultat.tests);
+    $("s-ref-label").textContent = "Tests pour la force brute";
+    $("s-ref").textContent = nf.format(n);
+    $("s-evites").textContent = n > 0 ? (100 * (1 - resultat.tests / n)).toFixed(1).replace(".", ",") + " %" : "-";
+    $("s-requete-label").textContent = "Recherche dans le rectangle";
+  } else {
+    $("s-resultat-label").textContent = "Voisins trouvés (k = " + etat.k + ")";
+    $("s-resultat").textContent = nf.format(resultat.total);
+    $("s-tests").textContent = "non compté";
+    $("s-ref-label").textContent = "Objets parcourus par la force brute";
+    $("s-ref").textContent = nf.format(n);
+    $("s-evites").textContent = "-";
+    $("s-requete-label").textContent = "Recherche des voisins";
+  }
+  $("s-construction").textContent = m === 0 ? "aucune" : formaterTemps(resultat.construction);
+  $("s-requete").textContent = formaterTemps(resultat.requete);
+  $("s-memoire").textContent = formaterOctets(resultat.memoire);
+  $("s-structure").textContent = m === 0 ? "aucune"
+    : m === 1 ? `${resultat.cote} × ${resultat.cote} cellules de ${resultat.taille}`
+    : `${nf.format(resultat.noeuds)} nœuds`;
+  afficherDetail();
+}
+
+function afficherDetail() {
+  const d = $("detail"), pos = resultat.positions;
+  if (etat.mode === "voisins" && resultat.voisins.length) {
+    d.innerHTML = `<b>${resultat.voisins.length} plus proches voisins</b> du point (${etat.point.x.toFixed(0)}, ${etat.point.y.toFixed(0)}) :<br>` +
+      resultat.voisins.map((v) => `objet ${v.id} à ${v.d.toFixed(2)}`).join("<br>");
+    return;
+  }
+  const i = etat.selection;
+  if (i >= 0 && pos && i < etat.nombre) {
+    const lies = partenaires(i);
+    d.innerHTML = `<b>Objet ${i}</b> : position (${pos[3 * i].toFixed(1)}, ${pos[3 * i + 1].toFixed(1)}), rayon ${pos[3 * i + 2].toFixed(2)}<br>` +
+      (lies.length ? `En collision avec ${lies.length} objet${lies.length > 1 ? "s" : ""} : ${lies.slice(0, 20).join(", ")}${lies.length > 20 ? "…" : ""}`
+                   : resultat.pairesLimitees ? "Aucune paire dans l'aperçu, collisions non déterminées." : "Aucune collision.") +
+      (resultat.pairesLimitees ? "<br>Liste de partenaires partielle." : "") +
+      `<br><span class="note">Cliquez dans le vide pour désélectionner.</span>`;
+    return;
+  }
+  if (etat.mode === "zone") {
+    const z = zoneNormalisee();
+    d.innerHTML = `Rectangle de (${z.x0.toFixed(0)}, ${z.y0.toFixed(0)}) à (${z.x1.toFixed(0)}, ${z.y1.toFixed(0)}).<br>Un simple contact avec le bord compte.`;
+    return;
+  }
+  d.textContent = "Survolez un objet pour voir ses informations. Cliquez pour le sélectionner.";
+}
+
+/* ---------- Interactions ---------- */
+function coordonnees(evt) {
+  const r = toile.getBoundingClientRect();
+  return { x: (evt.clientX - r.left) * 1000 / r.width, y: (evt.clientY - r.top) * 1000 / r.height };
+}
+function objetSous(x, y) {
+  const pos = resultat.positions; if (!pos) return -1;
+  let meilleur = -1, dMin = Infinity;
+  const marge = 6 * 1000 / cote;
+  for (let i = 0; i < pos.length / 3; i++) {
+    const d = Math.hypot(pos[3 * i] - x, pos[3 * i + 1] - y) - pos[3 * i + 2];
+    if (d < marge && d < dMin) { dMin = d; meilleur = i; }
+  }
+  return meilleur;
+}
+
+toile.addEventListener("pointerdown", (e) => {
+  $("comparaison").innerHTML = "";
+  toile.setPointerCapture(e.pointerId);
+  const p = coordonnees(e);
+  if (etat.mode === "collisions") {
+    const i = objetSous(p.x, p.y);
+    etat.selection = i; etat.glisse = i;
+  } else if (etat.mode === "zone") {
+    etat.traceZone = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+  } else {
+    etat.point = p; etat.glissePoint = true;
+  }
+  etat.aRecalculer = true; afficherStats(true);
+});
+toile.addEventListener("pointermove", (e) => {
+  const p = coordonnees(e);
+  if (etat.glisse >= 0) { ex.demo_placer(etat.glisse, p.x, p.y); etat.aRecalculer = true; }
+  else if (etat.traceZone) { etat.traceZone.x1 = p.x; etat.traceZone.y1 = p.y; etat.aRecalculer = true; }
+  else if (etat.glissePoint) { etat.point = { x: Math.min(1000, Math.max(0, p.x)), y: Math.min(1000, Math.max(0, p.y)) }; etat.aRecalculer = true; }
+  etat.survol = objetSous(p.x, p.y);
+  afficherBulle(e, etat.survol);
+});
+toile.addEventListener("pointerup", () => {
+  if (etat.traceZone) {
+    const z = zoneNormalisee();
+    if (z.x1 - z.x0 > 2 && z.y1 - z.y0 > 2) etat.zone = { ...z };
+    etat.traceZone = null;
+  }
+  etat.glisse = -1; etat.glissePoint = false; etat.aRecalculer = true;
+});
+toile.addEventListener("pointerleave", () => { etat.survol = -1; $("bulle").style.display = "none"; });
+
+function afficherBulle(e, i) {
+  const b = $("bulle"), pos = resultat.positions;
+  if (i < 0 || !pos) { b.style.display = "none"; return; }
+  const nb = resultat.enCollision ? resultat.enCollision[i] : 0;
+  b.innerHTML = `<b>Objet ${i}</b><br>position (${pos[3 * i].toFixed(1)}, ${pos[3 * i + 1].toFixed(1)})<br>` +
+    `rayon ${pos[3 * i + 2].toFixed(2)}<br>vitesse (${ex.demo_vitesse_x(i).toFixed(2)}, ${ex.demo_vitesse_y(i).toFixed(2)})<br>` +
+    (nb ? `en collision avec ${resultat.pairesLimitees ? "au moins " : ""}${nb} objet${nb > 1 ? "s" : ""}`
+      : resultat.pairesLimitees ? "collisions non déterminées (aperçu limité)" : "sans collision");
+  const cadre = $("cadre").getBoundingClientRect();
+  b.style.left = (e.clientX - cadre.left + 14) + "px";
+  b.style.top = (e.clientY - cadre.top + 14) + "px";
+  b.style.display = "block";
+}
+
+document.querySelectorAll(".onglet").forEach((o) => o.addEventListener("click", () => {
+  document.querySelectorAll(".onglet").forEach((x) => x.classList.toggle("actif", x === o));
+  etat.mode = o.dataset.mode; etat.selection = -1;
+  $("aide").textContent = AIDES[etat.mode];
+  $("comparaison").innerHTML = "";
+  etat.aRecalculer = true; afficherStats(true);
+}));
+document.querySelectorAll("input[name=methode]").forEach((r) => r.addEventListener("change", () => {
+  etat.methode = +r.value; mettreNoteMethode(); etat.aRecalculer = true; afficherStats(true);
+}));
+function mettreNoteMethode() {
+  $("note-methode").textContent = [
+    "Compare chaque objet avec tous les autres. Aucune partition.",
+    "Cellules de 50 unités. Chaque objet est rangé selon son centre.",
+    "Une zone est divisée en 4 au-delà de 8 centres, jusqu'à la profondeur 8.",
+  ][etat.methode];
+}
+$("partitions").addEventListener("change", (e) => { etat.partitions = e.target.checked; etat.aRecalculer = true; });
+$("nombre").addEventListener("input", (e) => { $("nombre-val").textContent = e.target.value; });
+$("nombre").addEventListener("change", (e) => { etat.nombre = +e.target.value; genererScene(); });
+$("repartition").addEventListener("change", (e) => { etat.amas = +e.target.value; genererScene(); });
+$("tailles").addEventListener("change", (e) => { etat.variables = +e.target.value; genererScene(); });
+$("graine").addEventListener("change", (e) => { etat.graine = Math.min(4294967295, Math.max(0, Math.floor(+e.target.value || 0))); e.target.value = etat.graine; genererScene(); });
+$("vitesse").addEventListener("input", (e) => { etat.vitesse = +e.target.value; $("vitesse-val").textContent = e.target.value.replace(".", ","); });
+function mettrePause(pause) {
+  etat.enPause = pause;
+  $("pause").textContent = pause ? "Reprendre" : "Pause";
+  if (!pause) $("comparaison").innerHTML = "";
+}
+$("pause").addEventListener("click", () => mettrePause(!etat.enPause));
+$("pas").addEventListener("click", () => { mettrePause(true); $("comparaison").innerHTML = ""; ex.demo_deplacer(Math.max(etat.vitesse, 1)); etat.pas++; etat.aRecalculer = true; });
+$("k").addEventListener("input", (e) => {
+  etat.k = +e.target.value; $("k-val").textContent = etat.k;
+  $("comparaison").innerHTML = ""; etat.aRecalculer = true;
+});
+$("nouvelle").addEventListener("click", genererScene);
+function appliquerScenario(nombre, amas, variables, graine) {
+  etat.nombre = nombre; etat.amas = amas; etat.variables = variables; etat.graine = graine;
+  $("nombre").value = nombre; $("nombre-val").textContent = nombre;
+  $("repartition").value = amas; $("tailles").value = variables; $("graine").value = graine;
+  genererScene();
+}
+$("scenario-soutenance").addEventListener("click", () => appliquerScenario(400, 1, 1, 42));
+$("scenario-grande").addEventListener("click", () => appliquerScenario(5000, 0, 0, 42));
+
+$("comparer").addEventListener("click", () => {
+  mettrePause(true);
+  const lignes = [];
+  for (let m = 0; m < 3; m++) {
+    const r = construireEtChercher(m, etat.mode, false);
+    const c = chronometrer(() => preparerIndex(m), 1, 20);
+    r.construction = c.duree / c.n;
+    const requete = etat.mode === "collisions" ? () => ex.demo_collisions()
+      : etat.mode === "zone" ? (() => { const z = zoneNormalisee(); return () => ex.demo_rectangle(z.x0, z.y0, z.x1, z.y1); })()
+      : () => ex.demo_voisins(etat.point.x, etat.point.y, etat.k);
+    const q = chronometrer(requete, 1, 20);
+    r.requete = q.duree / q.n;
+    lignes.push({ m, ...r });
+  }
+  const memes = lignes.every((l) => l.signature === lignes[0].signature);
+  const titre = etat.mode === "collisions" ? "Paires" : etat.mode === "zone" ? "Objets" : "Voisins";
+  const avecTests = etat.mode !== "voisins";
+  $("comparaison").innerHTML =
+    `<table><tr><th>Méthode</th><th>${titre}</th>${avecTests ? "<th>Tests</th>" : ""}<th>Prép.</th><th>Requête</th></tr>` +
+    lignes.map((l) => `<tr><td><span class="pastille" style="background:${COULEURS[l.m]}"></span> ${NOMS[l.m]}</td>` +
+      `<td>${nf.format(l.total)}</td>${avecTests ? `<td>${nf.format(l.tests)}</td>` : ""}` +
+      `<td>${l.m === 0 ? "-" : formaterTemps(l.construction)}</td><td>${formaterTemps(l.requete)}</td></tr>`).join("") +
+    `</table><div class="verdict ${memes ? "ok" : "ko"}">${memes
+      ? etat.mode === "collisions" ? "✓ Même total de collisions. Les listes de paires ne sont pas comparées ici."
+        : "✓ Les trois méthodes trouvent exactement le même résultat."
+      : "✗ Résultats différents entre les méthodes."}</div>` +
+    `<p class="note">Chaque temps est mesuré sur au moins 20 ms de répétitions. Comparaison faite sur l'état actuel de la scène (${nf.format(etat.nombre)} objets, pas ${etat.pas}).</p>`;
+  etat.aRecalculer = true;
+});
+
+/* ---------- Boucle ---------- */
+function boucle() {
+  if (!etat.enPause && etat.vitesse > 0) {
+    ex.demo_deplacer(etat.vitesse); etat.pas++; etat.aRecalculer = true;
+  }
+  // En pause, les compteurs doivent refléter immédiatement la nouvelle scène.
+  const forcerStats = etat.aRecalculer && etat.enPause;
+  if (etat.aRecalculer) { calculer(); etat.aRecalculer = false; }
+  dessiner();
+  afficherStats(forcerStats);
+  requestAnimationFrame(boucle);
+}
+
+(async function demarrer() {
+  try {
+    const octets = Uint8Array.from(atob(MOTEUR), (c) => c.charCodeAt(0));
+    const { instance } = await WebAssembly.instantiate(octets, {});
+    ex = instance.exports; memoire = ex.memory;
+    $("aide").textContent = AIDES[etat.mode];
+    mettreNoteMethode();
+    redimensionner();
+    window.addEventListener("resize", () => { redimensionner(); });
+    genererScene();
+    requestAnimationFrame(boucle);
+  } catch (err) {
+    document.body.innerHTML = "<p style='padding:20px'>Impossible de démarrer le moteur WebAssembly : " + err + "</p>";
+  }
+})();
+</script>
+</body>
+</html>

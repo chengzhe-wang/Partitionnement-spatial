@@ -1,0 +1,55 @@
+DÉMONSTRATION INTERACTIVE : PARTITIONNEMENT SPATIAL EN C
+
+Ouvrir demo_interactive.html dans un navigateur (double-clic). Aucune
+installation ni connexion n'est nécessaire.
+
+Ce que fait la page
+- Les calculs sont faits par le code C du projet, compilé en WebAssembly :
+  generer_scene, deplacer_scene, construire_index, collisions_index,
+  rectangle_index, voisins_index et memoire_index.
+- Le code du projet (src/, include/, tests/) n'est pas modifié.
+- La page anime la scène, affiche les partitions et permet de changer de
+  méthode, de cliquer ou déplacer un objet, de tracer un rectangle et de
+  chercher les plus proches voisins d'un point.
+- Le bouton "Comparer sur cette scène" met en pause et lance les trois
+  méthodes sur le même état. Il compare le total des collisions, les listes
+  d'objets du rectangle ou les identifiants et distances des voisins.
+  Les listes de paires sont comparées par les tests automatisés du projet.
+
+Points à connaître
+- Les temps sont mesurés dans le navigateur, à titre indicatif. Les mesures
+  officielles du projet sont celles de mesures_completes.csv.
+  La préparation inclut la libération de l'ancien index. Les compteurs de
+  tests et le stockage des paires ajoutent du travail au moteur.
+- Dans le navigateur, les adresses font 32 bits. La mémoire des index y est
+  donc plus petite que dans nos mesures en 64 bits.
+- Les "tests exacts" comptent les appels à cercles_en_collision et à
+  cercle_intersecte_rectangle. Pour les compter sans modifier recherche.c,
+  ces deux fonctions sont renommées à la compilation et appelées à travers
+  un compteur (voir moteur/demo_api.c).
+- Toutes les collisions sont comptées, mais seules les 600 000 premières
+  paires sont conservées pour les couleurs, les liens et les partenaires.
+  Une limite atteinte est signalée. Un cercle gris a alors un état inconnu.
+- La page propose de 10 à 10 000 objets et de 1 à 20 voisins.
+
+Depuis la racine du projet
+- make test-demo : vérifie la page avec Node.js et une référence C native.
+- make demo : reconstruit la page, avec LLVM compatible wasm32 et Python 3.
+- CLANG et WASM_LD permettent de choisir les chemins des outils LLVM.
+Le Clang système de certains Mac ne sait pas compiler pour WebAssembly.
+L'ouverture du HTML fourni ne nécessite aucun de ces outils.
+
+Exemple pour présenter
+Cliquer sur Pause, puis Scène de la soutenance. Au pas zéro, les trois
+méthodes trouvent 441 collisions pour 400 objets en amas, rayons variables,
+graine 42. Comparer les méthodes puis essayer Rectangle et Voisins.
+La description détaillée et les limites figurent dans le README principal.
+
+Contenu du dossier
+- demo_interactive.html : la page, avec le moteur WebAssembly intégré.
+- construire_demo.sh : recompile le moteur depuis src/ et include/
+  (nécessite clang, wasm-ld et python3).
+- moteur/demo_api.c : le pont entre la page et les fonctions du projet.
+- moteur/libc/ : la petite bibliothèque standard nécessaire au WebAssembly.
+- moteur/page_modele.html et moteur/integrer_wasm.py : modèle de la page et
+  script qui y insère le moteur.
